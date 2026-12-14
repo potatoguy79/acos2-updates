@@ -1,0 +1,16 @@
+{
+ "version": "2.1",
+ "notes": "Faster offline brain (uses the GPU when it can), AC Remote redesign with full screen and file drop, one-tap music option, ad blocking, album art and lyrics for AC OS7, and fixes.",
+ "apps": [
+  {
+   "package": "os.ac.shell",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.1/os.ac.shell.apk",
+   "sha256": "8bcbed6e6935a31a11d6b57f63dc5c0f0881fcaef53bb73726fea9292cae69ba"
+  },
+  {
+   "package": "os.ac.settings",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.1/os.ac.settings.apk",
+   "sha256": "150dd1249de034708eea50968714973006a7d535e8955439a77aa879247c5be7"
+  }
+ ]
+}
