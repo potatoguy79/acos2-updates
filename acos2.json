@@ -1,11 +1,31 @@
 {
- "version": "2.3",
- "notes": "A new Software update screen: your version up front, what's new, and a progress bar while it downloads and installs.",
+ "version": "2.3.1",
+ "notes": "Smoother, sharper AC Remote: one continuous stream, a 3D R1 that turns with yours, and a Connected status. Album art fades in on song change and appears in about half a second. PIN unlocks on the 4th digit. Game mode works for Unity and Unreal games and shows a Game mode pill. The scroll wheel works sideways in every AC app, and Android's buttons stay hidden when turned. Scroll arrows across the system. Lyrics credit at the end of full-screen lyrics. A new Offline brain screen. Album art and lyrics for AC OS7.",
  "apps": [
   {
+   "package": "os.ac.apps",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.3.1/os.ac.apps.apk",
+   "sha256": "4e76c972a01aa52ad31b232663a00ca1c9b8137f27d9467023569e43be81c929"
+  },
+  {
+   "package": "os.ac.browser",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.3.1/os.ac.browser.apk",
+   "sha256": "a6a5abff372ce451cb4b6b9f6fbc546396e178b397c89389575f43fc12a4b5b1"
+  },
+  {
+   "package": "os.ac.camera",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.3.1/os.ac.camera.apk",
+   "sha256": "77e61e6926dba9175d686ef8fc7c30e75d79ce4d40067882f5782dc0d6610edd"
+  },
+  {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.3/os.ac.settings.apk",
-   "sha256": "adc7054da9cadc16479518f5a6693cf62de311ccf23b73b98c58d78bf63c67e8"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.3.1/os.ac.settings.apk",
+   "sha256": "0a07704aa2b0a944b452eceb061e5625bc3e112af92b2b4c3fd5e068b3768e19"
+  },
+  {
+   "package": "os.ac.shell",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.3.1/os.ac.shell.apk",
+   "sha256": "d50f996ef2758b7214fcafe20bdbfdc014f1a37557e08f2fb21c95135cc394e5"
   }
  ]
 }
