@@ -1,11 +1,11 @@
 {
- "version": "2.3.5",
- "notes": "School Wi-Fi: new sign-in setup Android accepts, a button to Android's Wi-Fi screen if it still fails, and a Wi-Fi sign-in log (Settings > Device testing > System logs > Wi-Fi).",
+ "version": "2.3.6",
+ "notes": "Wi-Fi: clearer steps for school networks and a more detailed sign-in log.",
  "apps": [
   {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.3.5/os.ac.settings.apk",
-   "sha256": "63252bdde689a869b8b0b2c57479724b96f3f493bd9143d713c1a1bfbeb7ccc7"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.3.6/os.ac.settings.apk",
+   "sha256": "df24303788ac48c0f10a0cb3d33a81ca61ab6012e6fa2551802edd3b3bca9e12"
   }
  ]
 }
