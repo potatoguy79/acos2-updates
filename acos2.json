@@ -1,11 +1,11 @@
 {
- "version": "2.3.4",
- "notes": "School Wi-Fi: joins without Android's certificate prompt, waits longer for each sign-in method, and shows what the network said for each one if it can't connect.",
+ "version": "2.3.5",
+ "notes": "School Wi-Fi: new sign-in setup Android accepts, a button to Android's Wi-Fi screen if it still fails, and a Wi-Fi sign-in log (Settings > Device testing > System logs > Wi-Fi).",
  "apps": [
   {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.3.4/os.ac.settings.apk",
-   "sha256": "55ee9ad4df9b7c8fd3d42fcabcbb8aa694fa103c7840b06fa53dd5e254a39399"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.3.5/os.ac.settings.apk",
+   "sha256": "63252bdde689a869b8b0b2c57479724b96f3f493bd9143d713c1a1bfbeb7ccc7"
   }
  ]
 }
