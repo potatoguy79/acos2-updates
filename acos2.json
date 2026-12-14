@@ -1,11 +1,11 @@
 {
- "version": "2.2",
- "notes": "About and Device info now show the installed AC OS2 version.",
+ "version": "2.3",
+ "notes": "A new Software update screen: your version up front, what's new, and a progress bar while it downloads and installs.",
  "apps": [
   {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.2/os.ac.settings.apk",
-   "sha256": "f334bb604311e35a29e0dc66805135b02caf32733784d43af15be452a51db6fb"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.3/os.ac.settings.apk",
+   "sha256": "adc7054da9cadc16479518f5a6693cf62de311ccf23b73b98c58d78bf63c67e8"
   }
  ]
 }
