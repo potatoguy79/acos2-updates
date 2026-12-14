@@ -1,11 +1,16 @@
 {
- "version": "2.3.2",
- "notes": "The offline brain stays loaded while the R1 is charging, so coming back answers at once (Jarvis's offline answers too). Answers show real line breaks.",
+ "version": "2.3.3",
+ "notes": "School and work Wi-Fi joins with just a user name and password. A new, smoother join screen. No empty band under the keyboard. Voice typing is ready on the first tap. New setting: lock with the always-on display. The Settings status bar shows Wi-Fi only when connected.",
  "apps": [
   {
+   "package": "os.ac.settings",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.3.3/os.ac.settings.apk",
+   "sha256": "28f49a04eed0f5cad96b7e4a664bfef43ea1d9f454758192769738958db0be99"
+  },
+  {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.3.2/os.ac.shell.apk",
-   "sha256": "3e6f25481391a15ca71b8fe8a24dbb515fc13d02ebe345d173d49e47f55a9a49"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.3.3/os.ac.shell.apk",
+   "sha256": "4adf707112342cbd73ecf51460ee917c0531812f746dedb65aac4be152000ad4"
   }
  ]
 }
