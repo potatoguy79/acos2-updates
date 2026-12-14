@@ -1,11 +1,16 @@
 {
- "version": "2.3.6",
- "notes": "Wi-Fi: clearer steps for school networks and a more detailed sign-in log.",
+ "version": "2.3.7",
+ "notes": "Fixes: pulling down Controls could stop working; the volume slider jumped after you let go; the Battery page didn't update while open.",
  "apps": [
   {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.3.6/os.ac.settings.apk",
-   "sha256": "df24303788ac48c0f10a0cb3d33a81ca61ab6012e6fa2551802edd3b3bca9e12"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.3.7/os.ac.settings.apk",
+   "sha256": "6629da7fa91c0c93319b1daae7601c1d52db5fb8912a5fd101697f72dbc33332"
+  },
+  {
+   "package": "os.ac.shell",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.3.7/os.ac.shell.apk",
+   "sha256": "e8f25dd18e68d778919c37ecb666e9b3e1749346da1b60d4c03c64aa09f74e4f"
   }
  ]
 }
