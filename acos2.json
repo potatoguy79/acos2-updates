@@ -1,11 +1,11 @@
 {
- "version": "2.3.8",
- "notes": "Fixes: play/pause/skip sometimes did nothing, the cover sometimes didn't change, and old lyrics stayed after the song changed while you were in another app.",
+ "version": "2.3.9",
+ "notes": "Fixes: Controls could stop pulling down until a restart; lyrics, cover and buttons could stay on the previous song.",
  "apps": [
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.3.8/os.ac.shell.apk",
-   "sha256": "0bcba895699a3f1d744af0f2d3ad57658280c6a5d619d1f5e7979cca1c112bf6"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.3.9/os.ac.shell.apk",
+   "sha256": "a7fb60e7e91d9dffd57b1895ae7154fd98cac0866734d2c91bf08745b7075044"
   }
  ]
 }
