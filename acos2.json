@@ -1,11 +1,11 @@
 {
- "version": "2.4.2",
- "notes": "Fix: Home's play/pause/skip went to the iPhone link instead of Apple Music on the R1.",
+ "version": "2.4.3",
+ "notes": "Fix: Home's play/pause/skip when Apple Music ignores them.",
  "apps": [
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.2/os.ac.shell.apk",
-   "sha256": "ca087fd7332589bef4ae06b0bdb9913e578c78186f255e3ee917d072288b8839"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.3/os.ac.shell.apk",
+   "sha256": "021878966afcb6f3f123a4bbb143cbdbfe455010de2a584d21726a73bb4c729c"
   }
  ]
 }
