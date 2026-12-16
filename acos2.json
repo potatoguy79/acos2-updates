@@ -1,11 +1,11 @@
 {
- "version": "2.4.1",
- "notes": "System logs: a filter now searches the whole log.",
+ "version": "2.4.2",
+ "notes": "Fix: Home's play/pause/skip went to the iPhone link instead of Apple Music on the R1.",
  "apps": [
   {
-   "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.1/os.ac.settings.apk",
-   "sha256": "e322ad96b8316e764968241bc5630885723243a2996af573b780eee145fd1433"
+   "package": "os.ac.shell",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.2/os.ac.shell.apk",
+   "sha256": "ca087fd7332589bef4ae06b0bdb9913e578c78186f255e3ee917d072288b8839"
   }
  ]
 }
