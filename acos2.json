@@ -1,11 +1,11 @@
 {
- "version": "2.4.0",
- "notes": "New: restart AC OS2 from Controls (tap the circle arrow twice). Fixes: Home's play/pause/skip doing nothing with Apple Music; an old iPhone song taking over Home.",
+ "version": "2.4.1",
+ "notes": "System logs: a filter now searches the whole log.",
  "apps": [
   {
-   "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.0/os.ac.shell.apk",
-   "sha256": "9a68ec28ad82950c6a1c5a129ca84837e7988474aa11dc39b897cdc63540dccd"
+   "package": "os.ac.settings",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.1/os.ac.settings.apk",
+   "sha256": "e322ad96b8316e764968241bc5630885723243a2996af573b780eee145fd1433"
   }
  ]
 }
