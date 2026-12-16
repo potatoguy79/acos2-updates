@@ -1,11 +1,11 @@
 {
- "version": "2.4.4",
- "notes": "Fix: pause on Home could undo itself.",
+ "version": "2.4.5",
+ "notes": "Fix: play/pause/skip on Home are instant again.",
  "apps": [
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.4/os.ac.shell.apk",
-   "sha256": "592b975a6ae760e34145b384d3f96ba92bda6c8f71e14a927cc5fa5f920ab5e8"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.5/os.ac.shell.apk",
+   "sha256": "d61429c18aaa424cf472e005ffc741c54ed852fd56814d789a46b6c5c388ca43"
   }
  ]
 }
