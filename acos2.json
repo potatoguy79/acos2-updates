@@ -1,11 +1,11 @@
 {
- "version": "2.4.5",
- "notes": "Fix: play/pause/skip on Home are instant again.",
+ "version": "2.4.6",
+ "notes": "Fix: Calculator, Notes, Reminders, Calendar, Voice Recorder and Files show in Apps again.",
  "apps": [
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.5/os.ac.shell.apk",
-   "sha256": "d61429c18aaa424cf472e005ffc741c54ed852fd56814d789a46b6c5c388ca43"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.6/os.ac.shell.apk",
+   "sha256": "0a20a570f4675a40c47f61839e87c71a297a2be1ac4b648ff29e16db50734f84"
   }
  ]
 }
