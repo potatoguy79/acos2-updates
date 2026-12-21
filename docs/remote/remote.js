@@ -366,21 +366,39 @@ function liveVideo() {
     const end = why => {
       if (over) return; over = true; clearTimeout(giveUp); clearInterval(watch);
       if (why) console.log('live link ended:', why);
-      document.body.classList.remove('vid'); v.srcObject = null; v.remove(); player = null; lost();
+      document.body.classList.remove('vid', 'held'); v.srcObject = null; v.remove(); player = null; lost();
       done(started ? 'again' : false);
     };
     const giveUp = setTimeout(() => { if (!started) { vt.live(false); end('no picture in 15 s'); } }, 15000);
     vt.live(true, stream => {
       v.srcObject = stream; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); player = v;
       const fv = g('flatv'); fv.srcObject = stream; fv.play().catch(() => {});
+      // Shows one picture: on the model's screen, or (when pictures are held back to match
+      // their sound) on the full screen's own canvas. Otherwise full screen shows the video itself.
+      const fc = g('flatc'), fx = fc && fc.getContext('2d', { alpha: false });
+      const put = (img, w, h) => {
+        frameLand = w > h;
+        if (!document.body.classList.contains('full')) { paint(sx, img, w, h); screenTex.needsUpdate = true; }
+        else if (document.body.classList.contains('held') && fx) { if (fc.width !== w || fc.height !== h) { fc.width = w; fc.height = h; } fx.drawImage(img, 0, 0); }
+      };
+      const line = []; let ticking = false;                // pictures waiting their turn
+      const turn = () => {
+        const now = performance.now(); let f = null;
+        while (line.length && line[0].at <= now + 4) { if (f) f.img.close(); f = line.shift(); }
+        if (f) { put(f.img, f.img.displayWidth, f.img.displayHeight); f.img.close(); }
+        if (line.length && !over) requestAnimationFrame(turn); else { ticking = false; line.splice(0).forEach(x => x.img.close()); }
+      };
       const onFrame = () => {
         if (over) return;
         if (v.videoWidth) {
           if (!started) { started = true; clearTimeout(giveUp); document.body.classList.add('vid'); }
           seen = Date.now();
-          frameLand = v.videoWidth > v.videoHeight;
-          // In full screen the video shows itself: no need to draw the model's screen too.
-          if (!document.body.classList.contains('full')) { paint(sx, v, v.videoWidth, v.videoHeight); screenTex.needsUpdate = true; }
+          const lag = window.VideoFrame ? vt.lag() : 0, held = lag > 30;
+          document.body.classList.toggle('held', held);
+          let kept = false;
+          if (held && line.length < 40) try { line.push({ img: new VideoFrame(v), at: performance.now() + lag }); kept = true; } catch (e) {}
+          if (kept) { if (!ticking) { ticking = true; requestAnimationFrame(turn); } }
+          else put(v, v.videoWidth, v.videoHeight);
           live();
         }
         if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(onFrame); else requestAnimationFrame(onFrame);
@@ -440,7 +458,7 @@ async function numbers() {
     if (a) {
       const n = b.frames - a.frames, heard = b.aOut - a.aOut;
       el.textContent = (n <= 3 ? 'still (nothing moving)' : n + ' fps, ' + Math.round((b.bytes - a.bytes) * 8 / 1000) + ' kb/s, buffer ' + Math.round((b.wait - a.wait) * 1000 / Math.max(1, b.out - a.out)) + ' ms')
-        + ', round trip ' + b.rtt + ' ms, lost ' + Math.max(0, b.lost - a.lost) + (heard > 0 ? ', sound buffer ' + Math.round((b.aWait - a.aWait) * 1000 / heard) + ' ms' : ', sound off') + ', ' + (/relay/.test(b.path) ? 'through a relay' : 'direct');
+        + ', round trip ' + b.rtt + ' ms, lost ' + Math.max(0, b.lost - a.lost) + (heard > 0 ? ', sound buffer ' + Math.round((b.aWait - a.aWait) * 1000 / heard) + ' ms' : ', sound off') + ', ' + (b.game ? 'game (instant)' : b.held ? 'held ' + b.held + ' ms for the sound' : 'instant') + ', ' + (/relay/.test(b.path) ? 'through a relay' : 'direct');
     }
     a = b;
   }
@@ -473,18 +491,18 @@ function start() {
     const w = Math.round(W * s), h = Math.round(H * s);
     try {
       const r = await (await fetch('/desktop?on=1&w=' + w + '&h=' + h + '&' + q())).json();
-      desktop = true; for (const el of [g('flat'), g('flatv')]) { if (!el) continue; el.style.aspectRatio = r.w + ' / ' + r.h; el.style.height = 'auto'; el.style.width = 'calc(100vw - 152px)'; el.style.maxHeight = '100dvh'; }
+      desktop = true; for (const el of [g('flat'), g('flatv'), g('flatc')]) { if (!el) continue; el.style.aspectRatio = r.w + ' / ' + r.h; el.style.height = 'auto'; el.style.width = 'calc(100vw - 152px)'; el.style.maxHeight = '100dvh'; }
       g('exit').textContent = 'Stop'; g('exit').title = 'Stop desktop mode';
       g('full').onclick();
     } catch (e) { note("Couldn't start desktop mode."); }
   };
   const leave = () => {
-    if (desktop) { desktop = false; fetch('/desktop?on=0&' + q()); g('flat').style.cssText = ''; if (g('flatv')) g('flatv').style.cssText = ''; g('exit').textContent = 'Done'; g('exit').title = ''; }
+    if (desktop) { desktop = false; fetch('/desktop?on=0&' + q()); g('flat').style.cssText = ''; for (const i of ['flatv', 'flatc']) if (g(i)) g(i).style.cssText = ''; g('exit').textContent = 'Done'; g('exit').title = ''; }
     document.body.classList.remove('full'); if (document.fullscreenElement) document.exitFullscreen(); else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
   };
   g('exit').onclick = leave; document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !desktop) document.body.classList.remove('full'); });
   // The screen in full screen: the picture (img) or, from anywhere, the live video.
-  const flats = [g('flat'), g('flatv')].filter(Boolean);
+  const flats = [g('flat'), g('flatv'), g('flatc')].filter(Boolean);
   let fd = null, flat = flats[0];
   const fp = e => { const r = flat.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
   flats.forEach(el => {

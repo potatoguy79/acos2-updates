@@ -92,13 +92,18 @@
     // The R1's sound along with the picture, or not.
     sound(on) { liveSound = on; return say(on ? 'a1' : 'a0'); },
     get isLive() { return !!(link && link.up); },
+    // How long to hold each picture back (ms) so it lines up with its sound. Sound needs a
+    // small reserve to play smoothly; pictures don't wait for it. In a game that's how it
+    // should be; for a video, the lips would be ahead of the words.
+    lag() { return link && link.up && liveSound && link.game === false ? link.ahead || 0 : 0; },
     // Numbers on how it's going, for the ?stats line.
     async stats() {
-      if (!link) return null; const o = {}; const st = await link.pc.getStats();
+      if (!link) return null; const o = { game: link.game, held: Math.round(window.acTunnel.lag()) }; const st = await link.pc.getStats();
+      let sel; st.forEach(r => { if (r.type === 'transport') sel = r.selectedCandidatePairId; });
       st.forEach(r => {
         if (r.type === 'inbound-rtp' && r.kind === 'video') Object.assign(o, { fps: r.framesPerSecond || 0, frames: r.framesDecoded, bytes: r.bytesReceived, wait: r.jitterBufferDelay, out: r.jitterBufferEmittedCount, dec: r.totalDecodeTime, lost: r.packetsLost, froze: r.freezeCount, w: r.frameWidth, h: r.frameHeight });
         if (r.type === 'inbound-rtp' && r.kind === 'audio') Object.assign(o, { aBytes: r.bytesReceived, aWait: r.jitterBufferDelay, aOut: r.jitterBufferEmittedCount, aHidden: r.concealedSamples, aAll: r.totalSamplesReceived });
-        if (r.type === 'candidate-pair' && r.nominated && r.state === 'succeeded') { const a = st.get(r.localCandidateId), b = st.get(r.remoteCandidateId); o.rtt = Math.round((r.currentRoundTripTime || 0) * 1000); o.path = (a && a.candidateType) + '-' + (b && b.candidateType); }
+        if (r.type === 'candidate-pair' && r.id === sel) { const a = st.get(r.localCandidateId), b = st.get(r.remoteCandidateId); o.rtt = Math.round((r.currentRoundTripTime || 0) * 1000); o.path = (a && a.candidateType) + '-' + (b && b.candidateType); }
       });
       return o;
     },
@@ -124,7 +129,7 @@
       if (e.track.kind === 'video') try { e.receiver.jitterBufferTarget = 0; } catch (x) {}
       if (!l.stream) l.stream = e.streams[0];
     };
-    pc.ondatachannel = e => { l.dc = e.channel; const go = () => { if (link === l && liveSound) say('a1'); }; if (l.dc.readyState === 'open') go(); else l.dc.onopen = go; };
+    pc.ondatachannel = e => { l.dc = e.channel; l.dc.onmessage = m => { if (m.data === 'k1') l.game = true; else if (m.data === 'k0') l.game = false; }; const go = () => { if (link === l && liveSound) say('a1'); }; if (l.dc.readyState === 'open') go(); else l.dc.onopen = go; };
     pc.onicecandidate = e => { if (e.candidate) door({ op: 'ice', n, mid: e.candidate.sdpMid, line: e.candidate.sdpMLineIndex, c: e.candidate.candidate }); };
     pc.onconnectionstatechange = () => {
       if (link !== l) return;
@@ -132,6 +137,27 @@
       if (pc.connectionState === 'failed') endLive(l, 'lost');
     };
     door({ op: 'start', n });
+    measure(l);
+  }
+  // How far the picture is ahead of the sound: the browser knows when, on the R1's clock, what's
+  // playing right now was made. Steadied over the last few seconds.
+  async function measure(l) {
+    const seen = []; let was = null;
+    while (link === l) {
+      await new Promise(r => setTimeout(r, 500));
+      if (!l.up || !liveSound || l.game !== false) { seen.length = 0; l.ahead = 0; continue; }
+      let v, a; try { (await l.pc.getStats()).forEach(r => { if (r.type === 'inbound-rtp') { if (r.kind === 'video') v = r; else a = r; } }); } catch (e) { continue; }
+      if (!v || !a) continue;
+      let ahead = NaN;
+      if (v.estimatedPlayoutTimestamp && a.estimatedPlayoutTimestamp) ahead = v.estimatedPlayoutTimestamp - a.estimatedPlayoutTimestamp;
+      else if (was) ahead = (a.jitterBufferDelay - was.jitterBufferDelay) * 1000 / Math.max(1, a.jitterBufferEmittedCount - was.jitterBufferEmittedCount);
+      was = a;
+      if (!(ahead > -200 && ahead < 1500)) continue;          // a stall, not a measurement
+      seen.push(ahead); if (seen.length > 7) seen.shift();
+      const mid = [...seen].sort((x, y) => x - y)[seen.length >> 1];
+      const want = Math.max(0, Math.min(600, mid));
+      if (Math.abs(want - (l.ahead || 0)) > 25) l.ahead = want;
+    }
   }
   async function onRtc(m) {
     const l = link; if (!l || m.n !== l.n) return;
@@ -271,7 +297,7 @@
     // AC Remote's page below asks for its usual 6-digit code; the R1 fills in the real one.
     sessionStorage.setItem('c', '000000');
     window.fetch = tunnelFetch;
-    import('./remote.js?v=2415c');
+    import('./remote.js?v=2415d');
   }
 
   g('code').value = secret;

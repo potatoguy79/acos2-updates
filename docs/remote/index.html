@@ -39,8 +39,8 @@ body.full #flatwrap{display:flex;position:fixed;inset:0;align-items:center;justi
 .rail svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body.full #flat{max-width:calc(100vw - 152px)}
 body.full #exit{top:14px;right:11px;width:54px;height:54px;padding:0;border-radius:18px;background:#1c1c1a;color:var(--ink);font-size:13px}
-#flatv{height:100vh;height:100dvh;max-width:calc(100vw - 152px);aspect-ratio:3/4;object-fit:contain;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;background:#000}
-body:not(.vid) #flatv,body.vid #flat{display:none}
+#flatv,#flatc{height:100vh;height:100dvh;max-width:calc(100vw - 152px);aspect-ratio:3/4;object-fit:contain;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;background:#000}
+body:not(.vid) #flatv,body.vid #flat,body:not(.vid) #flatc,body:not(.held) #flatc,body.held #flatv{display:none}
 #exit{position:fixed;top:14px;right:14px;background:rgba(30,30,28,.8);color:#fff;border:0;border-radius:12px;padding:10px 14px;font:inherit;cursor:pointer}
 @media (max-width:520px){.g button{width:42px}}
 </style></head><body>
@@ -57,8 +57,8 @@ body:not(.vid) #flatv,body.vid #flat{display:none}
 <div class="type"><input id="txt" placeholder="Type into the R1 (tap a text box on it first), then Enter"></div>
 <div class="note" id="note">Tap or swipe the screen. Roll the wheel for volume, press the side button for Jarvis, click the camera to open it. Drag the R1 to turn it.</div>
 <input type="file" id="files" multiple hidden>
-<div id="flatwrap"><div class="rail" id="railL"></div><img id="flat" alt="Your R1's screen" draggable="false"><video id="flatv" muted playsinline autoplay></video><div class="rail" id="railR"></div><button id="exit">Done</button></div>
+<div id="flatwrap"><div class="rail" id="railL"></div><img id="flat" alt="Your R1's screen" draggable="false"><video id="flatv" muted playsinline autoplay></video><canvas id="flatc" width="480" height="640"></canvas><div class="rail" id="railR"></div><button id="exit">Done</button></div>
 </div>
 <script src="./peerjs.min.js"></script>
-<script src="./tunnel.js?v=2415c"></script>
+<script src="./tunnel.js?v=2415d"></script>
 </body></html>
