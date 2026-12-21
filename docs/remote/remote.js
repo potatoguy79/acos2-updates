@@ -461,7 +461,7 @@ async function numbers() {
     if (!b || b.frames == null) { el.textContent = 'no live link'; a = null; continue; }
     if (a) {
       const n = b.frames - a.frames, heard = b.aOut - a.aOut;
-      el.textContent = (n <= 3 ? 'still (nothing moving)' : n + ' fps, ' + Math.round((b.bytes - a.bytes) * 8 / 1000) + ' kb/s, buffer ' + Math.round((b.wait - a.wait) * 1000 / Math.max(1, b.out - a.out)) + ' ms')
+      el.textContent = (n <= 3 && b.lost <= a.lost && b.bytes - a.bytes < 12000 ? 'still (nothing moving)' : n + ' fps, ' + Math.round((b.bytes - a.bytes) * 8 / 1000) + ' kb/s, buffer ' + Math.round((b.wait - a.wait) * 1000 / Math.max(1, b.out - a.out)) + ' ms')
         + ', round trip ' + b.rtt + ' ms, lost ' + Math.max(0, b.lost - a.lost) + (heard > 0 ? ', sound buffer ' + Math.round((b.aWait - a.aWait) * 1000 / heard) + ' ms' : ', sound off') + ', ' + (b.game ? 'game (instant)' : b.held ? 'held ' + b.held + ' ms for the sound' : 'instant') + ', ' + (/relay/.test(b.path) ? 'through a relay' : b.near ? 'straight across' : 'over the internet');
     }
     a = b;
