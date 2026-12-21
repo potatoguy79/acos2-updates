@@ -8,27 +8,33 @@
     { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turns:openrelay.metered.ca:443?transport=tcp'],
       username: 'openrelayproject', credential: 'openrelayproject' },
   ] };
+  // ?relay forces the slow path (as if both networks blocked direct links): for testing.
+  if (new URLSearchParams(location.search).has('relay')) ICE.iceTransportPolicy = 'relay';
   const g = id => document.getElementById(id);
   const clean = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   let secret = clean(decodeURIComponent(location.hash.slice(1))) || localStorage.getItem('acr1') || '';
   if (location.hash) history.replaceState(null, '', location.pathname);   // the code doesn't stay in the address bar
 
-  let peer = null, conn = null, nextId = 1, started = false;
+  // Two links to the R1: "ctl" for taps, keys and other small requests, "vid" for the
+  // screen and uploads, so a tap never waits behind a picture.
+  let peer = null, conn = null, vid = null, nextId = 1, started = false;
   const pend = new Map();
+  const bulk = path => /^\/(stream|frame|upload)/.test(path);
 
   // fetch() for AC Remote, over the link. Answers come back as a stream, like a real fetch.
   function tunnelFetch(url, opts = {}) {
     const path = typeof url === 'string' ? url : url.url;
     return new Promise((resolve, reject) => {
       if (!conn || !conn.open) return reject(new TypeError('Not connected to the R1'));
+      const via = bulk(path) && vid && vid.open ? vid : conn;
       const id = nextId++;
       let ctl;
-      const body = new ReadableStream({ start(c) { ctl = c; }, cancel() { try { conn.send({ t: 'cancel', id }); } catch (e) {} pend.delete(id); } });
-      const p = { resolve, reject, get ctl() { return ctl; }, body, headed: false };
+      const body = new ReadableStream({ start(c) { ctl = c; }, cancel() { try { via.send({ t: 'cancel', id }); } catch (e) {} pend.delete(id); } });
+      const p = { resolve, reject, get ctl() { return ctl; }, body, headed: false, via };
       pend.set(id, p);
       if (opts.signal) {
         const stop = () => {
-          try { conn.send({ t: 'cancel', id }); } catch (e) {}
+          try { via.send({ t: 'cancel', id }); } catch (e) {}
           const e = new DOMException('Aborted', 'AbortError');
           if (!p.headed) reject(e); else { try { ctl.error(e); } catch (x) {} }
           pend.delete(id);
@@ -36,7 +42,7 @@
         if (opts.signal.aborted) return stop();
         opts.signal.addEventListener('abort', stop, { once: true });
       }
-      const send = b => conn.send({ t: 'req', id, path, method: opts.method || 'GET', body: b });
+      const send = b => via.send({ t: 'req', id, path, method: opts.method || 'GET', body: b });
       if (opts.body instanceof Blob) opts.body.arrayBuffer().then(b => send(new Uint8Array(b)));
       else send(opts.body == null ? null : opts.body);
     });
@@ -53,9 +59,41 @@
     else if (m.t === 'err') { const e = new TypeError(m.msg || 'Failed'); if (!p.headed) p.reject(e); else { try { p.ctl.error(e); } catch (x) {} } pend.delete(m.id); }
   }
 
-  function failAll() {
-    for (const p of pend.values()) { const e = new TypeError('Connection to the R1 dropped'); if (!p.headed) p.reject(e); else { try { p.ctl.error(e); } catch (x) {} } }
-    pend.clear();
+  function failAll(only) {
+    for (const [id, p] of pend) {
+      if (only && p.via !== only) continue;
+      const e = new TypeError('Connection to the R1 dropped'); if (!p.headed) p.reject(e); else { try { p.ctl.error(e); } catch (x) {} }
+      pend.delete(id);
+    }
+  }
+
+  // The R1's sound comes as a call: compressed and timed by the browser, like a video call.
+  let player = null, soundWanted = false;
+  window.acTunnel = {
+    audio(on) {
+      soundWanted = on;
+      try { conn && conn.send({ t: 'audio', on }); } catch (e) {}
+      if (!on && player) { player.pause(); player.srcObject = null; }
+    },
+  };
+  function takeCall(call) {
+    call.answer();
+    call.on('stream', s => {
+      if (!soundWanted) { call.close(); return; }
+      player = player || Object.assign(document.createElement('audio'), { autoplay: true });
+      player.srcObject = s; player.play().catch(() => {});
+    });
+  }
+
+  // Say whether the link is direct, or going through a relay (slower: both networks block direct links).
+  async function linkKind(c) {
+    try {
+      const st = await c.peerConnection.getStats();
+      let pair = null; st.forEach(r => { if (r.type === 'candidate-pair' && r.state === 'succeeded' && (r.nominated || r.selected)) pair = pair || r; });
+      const rc = pair && st.get(pair.remoteCandidateId), lc = pair && st.get(pair.localCandidateId);
+      const relayed = (rc && rc.candidateType === 'relay') || (lc && lc.candidateType === 'relay');
+      status(relayed ? 'Connected through a relay (slower)' : 'Connected directly');
+    } catch (e) { status('Connected'); }
   }
 
   const status = t => { const st = g('st'); if (st) st.textContent = t; };
@@ -77,11 +115,25 @@
         }
       });
       peer.on('open', () => open());
+      peer.on('call', takeCall);
     } else if (peer.open) open();
   }
 
+  // The second link, for the screen and uploads: opened once the first one is let in.
+  function openVid() {
+    if (!peer || peer.destroyed || !conn) return;
+    const c = peer.connect('acos2-' + secret, { reliable: true, serialization: 'binary', label: 'vid' });
+    c.on('data', m => {
+      if (m && m.t === 'need') { if (!m.len) vid = c; else try { c.send({ t: 'auth', pin }); } catch (e) {} return; }
+      if (m && m.t === 'auth') { if (m.ok) vid = c; return; }
+      onData(m);
+    });
+    c.on('close', () => { if (vid === c) { vid = null; failAll(c); } if (conn) setTimeout(openVid, 2000); });
+    c.on('error', () => {});
+  }
+
   function open() {
-    const c = peer.connect('acos2-' + secret, { reliable: true, serialization: 'binary' });
+    const c = peer.connect('acos2-' + secret, { reliable: true, serialization: 'binary', label: 'ctl' });
     const timer = setTimeout(() => { if (!c.open) { try { c.close(); } catch (e) {} err("The R1 isn't answering. Its internet may be blocking direct links."); if (started) setTimeout(connect, 4000); } }, 20000);
     c.on('open', () => { clearTimeout(timer); conn = c; localStorage.setItem('acr1', secret); });
     c.on('data', m => {
@@ -94,7 +146,13 @@
       }
       onData(m);
     });
-    c.on('close', () => { if (conn === c) { conn = null; failAll(); status('Reconnecting'); setTimeout(connect, 2000); } });
+    c.on('close', () => {
+      if (conn === c) {
+        conn = null; failAll(); status('Reconnecting');
+        if (vid) { try { vid.close(); } catch (e) {} vid = null; }
+        setTimeout(connect, 2000);
+      }
+    });
     c.on('error', () => {});
   }
 
@@ -108,7 +166,9 @@
   function sendPin() { try { conn.send({ t: 'auth', pin }); } catch (e) {} }
   function begin() {
     asking = false; err('');
-    status('Connected');
+    status('Connected'); setTimeout(() => conn && linkKind(conn), 1500);
+    if (!vid) openVid();
+    if (soundWanted) try { conn.send({ t: 'audio', on: true }); } catch (e) {}
     if (started) return;
     started = true;
     // AC Remote's page below asks for its usual 6-digit code; the R1 fills in the real one.
