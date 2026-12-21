@@ -402,7 +402,7 @@ function liveVideo() {
           let kept = false;
           if (held && line.length < 90) { line.push({ img: copy(v.videoWidth, v.videoHeight), at: performance.now() + lag }); kept = true; }
           if (kept) { if (!ticking) { ticking = true; requestAnimationFrame(turn); } }
-          else put(v, v.videoWidth, v.videoHeight);
+          else { while (line.length) spare.push(line.shift().img); put(v, v.videoWidth, v.videoHeight); }   // older ones still waiting are dropped
           live();
         }
         if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(onFrame); else requestAnimationFrame(onFrame);
