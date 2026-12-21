@@ -46,7 +46,10 @@
     });
   }
 
+  // How long the link itself takes there and back (no work on the R1): acTunnel.ping().
+  const pongs = new Map(); let pingN = 0;
   function onData(m) {
+    if (m && m.t === 'pong') { const f = pongs.get(m.n); if (f) { pongs.delete(m.n); f(); } return; }
     const p = m && pend.get(m.id); if (!p) return;
     if (m.t === 'head') {
       p.headed = true;
@@ -68,6 +71,11 @@
   // The R1's sound comes as a call: compressed and timed by the browser, like a video call.
   let player = null, soundWanted = false;
   window.acTunnel = {
+    ping(via) {
+      const c = via === 'vid' ? vid : conn; if (!c) return Promise.resolve(-1);
+      const n = ++pingN, t = performance.now();
+      return new Promise(r => { pongs.set(n, () => r(Math.round(performance.now() - t))); c.send({ t: 'ping', n }); setTimeout(() => { if (pongs.delete(n)) r(-1); }, 5000); });
+    },
     audio(on) {
       soundWanted = on;
       try { conn && conn.send({ t: 'audio', on }); } catch (e) {}
