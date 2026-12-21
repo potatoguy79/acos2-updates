@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0a">
+<title>AC Remote</title>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<style>
+[hidden]{display:none!important}
+:root{--bg:#0b0b0a;--ink:#ecebe6;--mute:#8b8981;--line:#242422;--orange:#ff4f17}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:20px 14px calc(20px + env(safe-area-inset-bottom))}
+.top{width:min(720px,100%);display:flex;justify-content:space-between;align-items:baseline}
+.top b{font-weight:600}.top span{color:var(--mute);font-size:13px}
+.top i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#555;margin-right:7px;vertical-align:1px}.top i.on{background:#4fd07f}
+#stage{width:min(720px,100%);margin-top:4px;position:relative}
+#stage canvas{display:block;width:100%;height:auto}
+body.drop #stage::after{content:"Drop to send it to the R1";position:absolute;inset:8% 10%;border:2px dashed var(--orange);border-radius:28px;display:flex;align-items:center;justify-content:center;color:var(--orange);font-weight:600;background:rgba(255,79,23,.06)}
+.bar{width:min(720px,100%);margin-top:6px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.g{display:flex;background:#151514;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.g button{appearance:none;border:0;background:none;color:var(--ink);width:48px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.g button+button{border-left:1px solid var(--line)}.g button:hover{background:#1e1e1c}.g button.on{color:var(--orange)}
+.g svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.type{width:min(720px,100%);margin-top:12px;display:flex}
+.type input{flex:1;min-width:0;height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:#151514;color:var(--ink);font:inherit}
+.note{width:min(720px,100%);margin-top:10px;color:var(--mute);font-size:13px;text-align:center;min-height:1.4em}
+#gate{margin:auto 0;width:min(320px,100%);text-align:center}
+#gate h1{font-size:22px;font-weight:600;margin:0 0 6px}#gate p{color:var(--mute);margin:0 0 22px}
+#code{width:100%;height:62px;border-radius:16px;border:1px solid var(--line);background:#151514;color:var(--ink);text-align:center;font:600 24px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.12em;padding-left:.12em}
+#code:focus{outline:none;border-color:var(--orange)}#err{color:#ff8f72;min-height:1.4em;margin-top:12px;font-size:14px}
+#flatwrap{display:none}
+body.full{padding:0;background:#000;justify-content:center}
+body.full #app>*:not(#flatwrap){display:none!important}
+body.full #flatwrap{display:flex;position:fixed;inset:0;align-items:center;justify-content:center;background:#000}
+#flat{height:100vh;height:100dvh;max-width:100vw;aspect-ratio:3/4;object-fit:contain;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;cursor:pointer}
+#exit{position:fixed;top:14px;right:14px;background:rgba(30,30,28,.8);color:#fff;border:0;border-radius:12px;padding:10px 14px;font:inherit;cursor:pointer}
+@media (max-width:520px){.g button{width:42px}}
+</style></head><body>
+<div id="gate"><h1>AC Remote</h1><p id="ask">Type the code from AC Remote → From anywhere on your R1</p><input id="code" maxlength="14" autocapitalize="none" autocomplete="off" spellcheck="false" autofocus><div id="err"></div></div>
+<div id="app" hidden style="display:contents">
+<div class="top"><b>AC Remote</b><span><i id="dot"></i><em id="st" style="font-style:normal">Connecting</em></span></div>
+<div id="stage"></div>
+<div class="bar">
+<div class="g"><button data-k="back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-k="home" title="Home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button><button data-k="apps" title="Apps"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg></button></div>
+<div class="g"><button data-k="prev" title="Previous"><svg viewBox="0 0 24 24"><path d="M7 5v14M19 5l-9 7 9 7z"/></svg></button><button data-k="playpause" title="Play or pause"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg></button><button data-k="next" title="Next"><svg viewBox="0 0 24 24"><path d="M17 5v14M5 5l9 7-9 7z"/></svg></button></div>
+<div class="g"><button data-k="voldown" title="Quieter"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM17 12h4"/></svg></button><button data-k="volup" title="Louder"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM17 12h4M19 10v4"/></svg></button><button id="snd" title="Hear the R1 here"><svg viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2M3 14a2 2 0 0 0 2 2h1v-5H5a2 2 0 0 0-2 2zM21 14a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2z"/></svg></button></div>
+<div class="g"><button id="full" title="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="pick" title="Send a file"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></button></div>
+</div>
+<div class="type"><input id="txt" placeholder="Type into the R1 (tap a text box on it first), then Enter"></div>
+<div class="note" id="note">Tap or swipe the screen. Roll the wheel for volume, press the side button for Jarvis, click the camera to open it. Drag the R1 to turn it.</div>
+<input type="file" id="files" multiple hidden>
+<div id="flatwrap"><img id="flat" alt="Your R1's screen" draggable="false"><button id="exit">Done</button></div>
+</div>
+<script src="./peerjs.min.js"></script>
+<script src="./tunnel.js"></script>
+</body></html>
