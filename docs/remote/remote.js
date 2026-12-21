@@ -406,6 +406,11 @@ function start() {
   let ctx = null, stop = null;
   g('snd').onclick = async () => {
     const s = g('snd');
+    // From anywhere: the R1 sends its sound as a call instead (compressed, steady).
+    if (window.acTunnel) {
+      const on = !s.classList.contains('on'); s.classList.toggle('on', on); window.acTunnel.audio(on);
+      note(on ? "Playing the R1's sound here." : 'Sound is off here.'); return;
+    }
     if (ctx) { stop && stop(); ctx.close(); ctx = null; s.classList.remove('on'); note('Sound is off here.'); return; }
     ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 44100 }); await ctx.resume(); s.classList.add('on'); note("Playing the R1's sound here.");
     let t = ctx.currentTime + 0.25; const ac = new AbortController(); stop = () => ac.abort();
@@ -417,7 +422,10 @@ function start() {
         const n = Math.floor(all.length / 4); left = all.slice(n * 4); if (!n) continue;
         const dv = new DataView(all.buffer, 0, n * 4), b = ctx.createBuffer(2, n, 44100), L = b.getChannelData(0), R = b.getChannelData(1);
         for (let i = 0; i < n; i++) { L[i] = dv.getInt16(i * 4, true) / 32768; R[i] = dv.getInt16(i * 4 + 2, true) / 32768; }
-        if (t < ctx.currentTime) t = ctx.currentTime + 0.08; if (t > ctx.currentTime + 1) t = ctx.currentTime + 0.25;
+        // Late: start again just ahead. Too far ahead: drop this bit. (Never move back: that
+        // played two bits at once, which was the doubled sound.)
+        if (t < ctx.currentTime) t = ctx.currentTime + 0.08;
+        if (t > ctx.currentTime + 0.6) continue;
         const src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start(t); t += b.duration;
       }
     } catch (e) {}
