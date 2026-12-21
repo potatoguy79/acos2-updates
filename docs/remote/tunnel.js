@@ -83,25 +83,47 @@
   function open() {
     const c = peer.connect('acos2-' + secret, { reliable: true, serialization: 'binary' });
     const timer = setTimeout(() => { if (!c.open) { try { c.close(); } catch (e) {} err("The R1 isn't answering. Its internet may be blocking direct links."); if (started) setTimeout(connect, 4000); } }, 20000);
-    c.on('open', () => {
-      clearTimeout(timer); conn = c;
-      localStorage.setItem('acr1', secret);
-      status('Connected');
-      if (!started) {
-        started = true;
-        // AC Remote's page below asks for its usual 6-digit code; the R1 fills in the real one.
-        sessionStorage.setItem('c', '000000');
-        window.fetch = tunnelFetch;
-        import('./remote.js');
+    c.on('open', () => { clearTimeout(timer); conn = c; localStorage.setItem('acr1', secret); });
+    c.on('data', m => {
+      if (m && m.t === 'need') { pinLen = m.len; if (!m.len) begin(); else if (pin) sendPin(); else askPin(); return; }
+      if (m && m.t === 'auth') {
+        if (m.ok) { sessionStorage.setItem('acpin', pin); begin(); return; }
+        pin = ''; sessionStorage.removeItem('acpin'); askPin();
+        err(m.wait ? 'Too many wrong PINs. Try again in ' + Math.ceil(m.wait / 60) + ' min.' : "That PIN isn't right.");
+        return;
       }
+      onData(m);
     });
-    c.on('data', onData);
     c.on('close', () => { if (conn === c) { conn = null; failAll(); status('Reconnecting'); setTimeout(connect, 2000); } });
     c.on('error', () => {});
   }
 
+  // After the R1 is found: its lock PIN, every time (kept only while this tab is open).
+  let pinLen = 0, asking = false, pin = sessionStorage.getItem('acpin') || '';
+  function askPin() {
+    asking = true; g('gate').hidden = false;
+    g('ask').textContent = "Found your R1. Type its PIN"; g('code').value = ''; g('code').maxLength = 8;
+    g('code').setAttribute('inputmode', 'numeric'); g('code').type = 'password'; g('code').focus();
+  }
+  function sendPin() { try { conn.send({ t: 'auth', pin }); } catch (e) {} }
+  function begin() {
+    asking = false; err('');
+    status('Connected');
+    if (started) return;
+    started = true;
+    // AC Remote's page below asks for its usual 6-digit code; the R1 fills in the real one.
+    sessionStorage.setItem('c', '000000');
+    window.fetch = tunnelFetch;
+    import('./remote.js');
+  }
+
   g('code').value = secret;
   g('code').addEventListener('input', e => {
+    if (asking) {
+      const d = e.target.value.replace(/\D/g, ''); e.target.value = d;
+      if (d.length >= Math.max(4, pinLen)) { pin = d; err(''); sendPin(); }
+      return;
+    }
     const v = clean(e.target.value); if (v.length > 12) return;
     if (v.length === 12) { secret = v; connect(); }
   });
