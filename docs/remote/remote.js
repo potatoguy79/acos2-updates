@@ -373,16 +373,28 @@ function start() {
   build(); frames(); state();
   document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => key(b.dataset.k));
   g('txt').addEventListener('keydown', e => { if (e.key === 'Enter' && g('txt').value) { fetch('/type?t=' + encodeURIComponent(g('txt').value) + '&' + q()).then(r => r.text()).then(r => note(r === 'ok' ? 'Typed on the R1.' : 'Tap a text box on the R1 first, then try again.')); g('txt').value = ''; } });
-  // Full screen: just the R1's screen, as large as the window allows.
+  // Full screen: the R1's screen as large as the window allows, with its buttons down the
+  // blank sides (Back, Home and Apps on the left; music and volume on the right).
+  const rail = (id, keys) => { const r = g(id); keys.forEach(k => {
+    if (k === '-') { r.append(document.createElement('hr')); return; }
+    const src = document.querySelector(k.startsWith('#') ? k : '[data-k="' + k + '"]'); if (!src) return;
+    const b = document.createElement('button'); b.innerHTML = src.innerHTML; b.title = src.title;
+    b.onclick = () => { src.click(); if (k === '#snd') setTimeout(() => b.classList.toggle('on', src.classList.contains('on')), 300); };
+    r.append(b);
+  }); };
+  rail('railL', ['back', 'home', 'apps']);
+  rail('railR', ['prev', 'playpause', 'next', '-', 'voldown', 'volup', '#snd']);
   g('full').onclick = async () => { document.body.classList.add('full'); try { const el = document.documentElement; if (el.requestFullscreen) await el.requestFullscreen(); else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen(); } catch (e) {} };
   // Desktop mode: the R1 lays itself out at this screen's size and sends that, full size.
   let desktop = false;
   g('desk').onclick = async () => {
-    const s = Math.min(1, 1280 / Math.max(innerWidth, innerHeight));
-    const w = Math.round(innerWidth * s), h = Math.round(innerHeight * s);
+    // The R1 lays out at the space left between the side buttons.
+    const W = innerWidth - 152, H = innerHeight;
+    const s = Math.min(1, 1280 / Math.max(W, H));
+    const w = Math.round(W * s), h = Math.round(H * s);
     try {
       const r = await (await fetch('/desktop?on=1&w=' + w + '&h=' + h + '&' + q())).json();
-      desktop = true; g('flat').style.aspectRatio = r.w + ' / ' + r.h; g('flat').style.height = 'auto'; g('flat').style.width = '100vw'; g('flat').style.maxHeight = '100dvh';
+      desktop = true; g('flat').style.aspectRatio = r.w + ' / ' + r.h; g('flat').style.height = 'auto'; g('flat').style.width = 'calc(100vw - 152px)'; g('flat').style.maxHeight = '100dvh';
       g('exit').textContent = 'Stop desktop';
       g('full').onclick();
     } catch (e) { note("Couldn't start desktop mode."); }
