@@ -1,11 +1,11 @@
 {
- "version": "2.4.11",
- "notes": "Offline brain back to the quick one (about 8 s an answer); the bigger brain was too slow for the R1.",
+ "version": "2.4.12",
+ "notes": "AC Keyboard: new button to put the keyboard away, emoji with recents, and AC OS2 switches the AC Keyboard back on if Android turns it off",
  "apps": [
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.11/os.ac.shell.apk",
-   "sha256": "bc9d06e91018ddaabebc443b382c532ef762fe6e21fc3e1013753d0b84f9ad82"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.12/os.ac.shell.apk",
+   "sha256": "c62fb81a11870833aa52ef707b738ba8688fdf5bd3ad49e91b058b799f51ea90"
   }
  ]
 }
