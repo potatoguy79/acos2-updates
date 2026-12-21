@@ -1,11 +1,11 @@
 {
- "version": "2.4.12",
- "notes": "AC Keyboard: new button to put the keyboard away, emoji with recents, and AC OS2 switches the AC Keyboard back on if Android turns it off",
+ "version": "2.4.13",
+ "notes": "AC Remote from anywhere: much less delay (newest frame only, taps on their own link, sound as a call, no more doubled sound). Desktop mode: pinned apps and a grid of all apps, Home at the R1's shape, side buttons in full screen, the R1's screen is put back if AC OS2 stops in desktop mode.",
  "apps": [
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.12/os.ac.shell.apk",
-   "sha256": "c62fb81a11870833aa52ef707b738ba8688fdf5bd3ad49e91b058b799f51ea90"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.13/os.ac.shell.apk",
+   "sha256": "73b534bfc881afb3fd802a09b497d0bde54d8d180a0dd599a0a20e803a8fe671"
   }
  ]
 }
