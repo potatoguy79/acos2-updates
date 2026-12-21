@@ -17,7 +17,10 @@
   // screen and uploads, so a tap never waits behind a picture.
   let peer = null, conn = null, vid = null, nextId = 1, started = false;
   const pend = new Map();
-  const bulk = path => /^\/(stream|frame|upload)/.test(path);
+  const bulk = path => /^\/(stream|frame)/.test(path);
+  // The screen's link carries pictures as plain bytes and everything else as text.
+  const tx = (c, o) => c.serialization === 'raw' ? c.send(JSON.stringify(o)) : c.send(o);
+  let vidTarget = 0;
 
   // fetch() for AC Remote, over the link. Answers come back as a stream, like a real fetch.
   function tunnelFetch(url, opts = {}) {
@@ -27,12 +30,12 @@
       const via = bulk(path) && vid && vid.open ? vid : conn;
       const id = nextId++;
       let ctl;
-      const body = new ReadableStream({ start(c) { ctl = c; }, cancel() { try { via.send({ t: 'cancel', id }); } catch (e) {} pend.delete(id); } });
+      const body = new ReadableStream({ start(c) { ctl = c; }, cancel() { try { tx(via, { t: 'cancel', id }); } catch (e) {} pend.delete(id); } });
       const p = { resolve, reject, get ctl() { return ctl; }, body, headed: false, via };
       pend.set(id, p);
       if (opts.signal) {
         const stop = () => {
-          try { via.send({ t: 'cancel', id }); } catch (e) {}
+          try { tx(via, { t: 'cancel', id }); } catch (e) {}
           const e = new DOMException('Aborted', 'AbortError');
           if (!p.headed) reject(e); else { try { ctl.error(e); } catch (x) {} }
           pend.delete(id);
@@ -40,7 +43,7 @@
         if (opts.signal.aborted) return stop();
         opts.signal.addEventListener('abort', stop, { once: true });
       }
-      const send = b => via.send({ t: 'req', id, path, method: opts.method || 'GET', body: b });
+      const send = b => tx(via, { t: 'req', id, path, method: opts.method || 'GET', body: b });
       if (opts.body instanceof Blob) opts.body.arrayBuffer().then(b => send(new Uint8Array(b)));
       else send(opts.body == null ? null : opts.body);
     });
@@ -74,7 +77,7 @@
     ping(via) {
       const c = via === 'vid' ? vid : conn; if (!c) return Promise.resolve(-1);
       const n = ++pingN, t = performance.now();
-      return new Promise(r => { pongs.set(n, () => r(Math.round(performance.now() - t))); c.send({ t: 'ping', n }); setTimeout(() => { if (pongs.delete(n)) r(-1); }, 5000); });
+      return new Promise(r => { pongs.set(n, () => r(Math.round(performance.now() - t))); tx(c, { t: 'ping', n }); setTimeout(() => { if (pongs.delete(n)) r(-1); }, 5000); });
     },
     audio(on) {
       soundWanted = on;
@@ -128,11 +131,18 @@
   // The second link, for the screen and uploads: opened once the first one is let in.
   function openVid() {
     if (!peer || peer.destroyed || !conn) return;
-    const c = peer.connect('acos2-' + secret, { reliable: true, serialization: 'binary', label: 'vid' });
+    const c = peer.connect('acos2-' + secret, { reliable: true, serialization: 'raw', label: 'vid' });
     c.on('data', m => {
-      if (m && m.t === 'need') { if (!m.len) vid = c; else try { c.send({ t: 'auth', pin }); } catch (e) {} return; }
-      if (m && m.t === 'auth') { if (m.ok) vid = c; return; }
+      if (typeof m !== 'string') {                     // picture bytes, for the screen's request
+        const p = pend.get(vidTarget); if (p) { try { p.ctl.enqueue(new Uint8Array(m)); } catch (e) {} }
+        return;
+      }
+      try { m = JSON.parse(m); } catch (e) { return; }
+      if (m.t === 'need') { if (!m.len) vid = c; else try { tx(c, { t: 'auth', pin }); } catch (e) {} return; }
+      if (m.t === 'auth') { if (m.ok) vid = c; return; }
+      if (m.t === 'head') vidTarget = m.id;
       onData(m);
+      if (m.t === 'end' && m.id === vidTarget) vidTarget = 0;
     });
     c.on('close', () => { if (vid === c) { vid = null; failAll(c); } if (conn) setTimeout(openVid, 2000); });
     c.on('error', () => {});
