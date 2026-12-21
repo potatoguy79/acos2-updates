@@ -209,7 +209,7 @@
     // AC Remote's page below asks for its usual 6-digit code; the R1 fills in the real one.
     sessionStorage.setItem('c', '000000');
     window.fetch = tunnelFetch;
-    import('./remote.js?v=2412a');
+    import('./remote.js?v=2412b');
   }
 
   g('code').value = secret;

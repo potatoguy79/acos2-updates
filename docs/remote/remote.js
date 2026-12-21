@@ -348,7 +348,7 @@ async function poll() {
 // Resolves false if video never started (an older R1): then the pictures come one by one.
 function videoFrames() {
   return new Promise(done => {
-    const vt = window.acTunnel; if (!vt || !vt.video) return done(false);
+    const vt = window.acTunnel; if (!vt || !vt.video || !/[?&]video\b/.test(location.search)) return done(false);
     const sx = screenCanvas.getContext('2d');
     const hidden = Object.assign(document.createElement('video'), { muted: true, autoplay: true, playsInline: true });
     hidden.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
