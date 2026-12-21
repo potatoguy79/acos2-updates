@@ -135,6 +135,7 @@
       if (link !== l) return;
       if (pc.connectionState === 'connected' && !l.up) { l.up = true; onStream(l.stream); }
       if (pc.connectionState === 'failed') endLive(l, 'lost');
+      if (pc.connectionState === 'disconnected') setTimeout(() => { if (link === l && pc.connectionState !== 'connected') endLive(l, 'lost'); }, 5000);
     };
     door({ op: 'start', n });
     measure(l);
@@ -232,6 +233,19 @@
     if (!started || (conn && conn.open)) { gone = 0; return; }
     if (++gone % 6 === 0) { try { peer && peer.destroy(); } catch (e) {} peer = null; connect(); }
   }, 5000);
+  // A heartbeat: a browser can believe a link is open long after the other end is gone (the R1
+  // restarted, changed Wi-Fi). Three beats missed: drop it and find the R1 again.
+  let missed = 0;
+  setInterval(async () => {
+    const c = conn; if (!c || !c.open || !let_in) { missed = 0; return; }
+    if (await beat(c)) { missed = 0; return; }
+    if (conn !== c || ++missed < 3) return;
+    missed = 0; conn = null; let_in = false; failAll(); status('Reconnecting');
+    if (vid) { try { vid.close(); } catch (e) {} vid = null; }
+    try { c.close(); } catch (e) {}
+    connect();
+  }, 2500);
+  const beat = c => new Promise(r => { const n = ++pingN; pongs.set(n, () => r(true)); try { tx(c, { t: 'ping', n }); } catch (e) {} setTimeout(() => { if (pongs.delete(n)) r(false); }, 2400); });
   addEventListener('online', () => { if (started && !(conn && conn.open)) connect(); });
 
   // The second link, for the screen and uploads: opened once the first one is let in.
@@ -297,7 +311,7 @@
     // AC Remote's page below asks for its usual 6-digit code; the R1 fills in the real one.
     sessionStorage.setItem('c', '000000');
     window.fetch = tunnelFetch;
-    import('./remote.js?v=2415d');
+    import('./remote.js?v=2415e');
   }
 
   g('code').value = secret;
