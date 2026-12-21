@@ -399,11 +399,17 @@ function liveVideo() {
 }
 async function frames() {
   let streamFails = 0;
-  for (let never = 0; never < 2;) { if ((await liveVideo()) === 'again') never = 0; else never++; if (!window.acTunnel) break; await new Promise(r => setTimeout(r, 800)); }
-  for (;;) {
+  // From anywhere: the live link, for as long as it can be made. Pictures only fill in when it
+  // can't, and when they stop too, the live link gets another try.
+  for (let never = 0; ;) {
+    if (window.acTunnel) {
+      await window.acTunnel.ready();
+      while (never < 2) { if ((await liveVideo()) === 'again') never = 0; else never++; await new Promise(r => setTimeout(r, 500)); await window.acTunnel.ready(); }
+      never = 1;
+    }
     try { await stream(); } catch (e) {
       streamFails++; fails++; lost();
-      if (streamFails >= 3 && fails >= 3) return poll();
+      if (streamFails >= 3 && fails >= 3 && !window.acTunnel) return poll();
       await new Promise(s => setTimeout(s, Math.min(3000, 400 * fails)));
     }
   }
@@ -502,7 +508,7 @@ function start() {
     // From anywhere: the R1 sends its sound as a call instead (compressed, steady).
     if (window.acTunnel) {
       const on = sound = !s.classList.contains('on'); s.classList.toggle('on', on);
-      if (player) { player.muted = !on; player.play().catch(() => {}); } else window.acTunnel.audio(on);
+      if (player) { window.acTunnel.sound(on); player.muted = !on; player.play().catch(() => {}); } else window.acTunnel.audio(on);
       note(on ? "Playing the R1's sound here." : 'Sound is off here.'); return;
     }
     if (ctx) { stop && stop(); ctx.close(); ctx = null; s.classList.remove('on'); note('Sound is off here.'); return; }

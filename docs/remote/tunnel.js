@@ -85,6 +85,10 @@
     live(on, onStream, onEnd) { stopLive('stopped here'); if (on) startLive(onStream, onEnd); },
     // A finger, live: 'd'own, 'm'ove, 'u'p, in fractions of the screen. False: no live link right now.
     touch(kind, x, y) { return say(kind + ',' + x.toFixed(4) + ',' + y.toFixed(4)); },
+    // Resolves once the R1 has let this browser in (again).
+    async ready() { while (!(conn && conn.open && let_in)) await new Promise(r => setTimeout(r, 200)); },
+    // The R1's sound along with the picture, or not.
+    sound(on) { liveSound = on; return say(on ? 'a1' : 'a0'); },
     get isLive() { return !!(link && link.up); },
     // Numbers on how it's going, for the ?stats line.
     async stats() {
@@ -104,6 +108,7 @@
   };
   // The live link: a connection of its own, straight to AC OS2, that carries the screen, the
   // sound (in step with it) and touches. The link above only introduces the two sides.
+  let let_in = false, liveSound = false;
   let link = null, linkN = Date.now() % 1e9;
   const say = t => { if (!link || !link.dc || link.dc.readyState !== 'open') return false; try { link.dc.send(t); return true; } catch (e) { return false; } };
   const door = o => { try { conn && conn.send(Object.assign({ t: 'rtc' }, o)); } catch (e) {} };
@@ -117,7 +122,7 @@
       if (e.track.kind === 'video') try { e.receiver.jitterBufferTarget = 0; } catch (x) {}
       if (!l.stream) l.stream = e.streams[0];
     };
-    pc.ondatachannel = e => { l.dc = e.channel; };
+    pc.ondatachannel = e => { l.dc = e.channel; const go = () => { if (link === l && liveSound) say('a1'); }; if (l.dc.readyState === 'open') go(); else l.dc.onopen = go; };
     pc.onicecandidate = e => { if (e.candidate) door({ op: 'ice', n, mid: e.candidate.sdpMid, line: e.candidate.sdpMLineIndex, c: e.candidate.candidate }); };
     pc.onconnectionstatechange = () => {
       if (link !== l) return;
@@ -187,7 +192,17 @@
       peer.on('open', () => open());
       peer.on('call', takeCall);
     } else if (peer.open) open();
+    else if (peer.disconnected) {                    // the matchmaker went away: go back to it, then on to the R1
+      try { peer.reconnect(); } catch (e) { try { peer.destroy(); } catch (x) {} peer = null; setTimeout(connect, 2000); }
+    }
   }
+  // A link to the R1 that's been missing for a while: whatever got stuck, start over clean.
+  let gone = 0;
+  setInterval(() => {
+    if (!started || (conn && conn.open)) { gone = 0; return; }
+    if (++gone % 6 === 0) { try { peer && peer.destroy(); } catch (e) {} peer = null; connect(); }
+  }, 5000);
+  addEventListener('online', () => { if (started && !(conn && conn.open)) connect(); });
 
   // The second link, for the screen and uploads: opened once the first one is let in.
   function openVid() {
@@ -210,6 +225,7 @@
   }
 
   function open() {
+    if (conn && conn.open) return;                   // already there
     const c = peer.connect('acos2-' + secret, { reliable: true, serialization: 'binary', label: 'ctl' });
     const timer = setTimeout(() => { if (!c.open) { try { c.close(); } catch (e) {} err("The R1 isn't answering. Its internet may be blocking direct links."); if (started) setTimeout(connect, 4000); } }, 20000);
     c.on('open', () => { clearTimeout(timer); conn = c; localStorage.setItem('acr1', secret); });
@@ -225,7 +241,7 @@
     });
     c.on('close', () => {
       if (conn === c) {
-        conn = null; failAll(); status('Reconnecting');
+        conn = null; let_in = false; failAll(); status('Reconnecting');
         if (vid) { try { vid.close(); } catch (e) {} vid = null; }
         setTimeout(connect, 2000);
       }
@@ -242,7 +258,7 @@
   }
   function sendPin() { try { conn.send({ t: 'auth', pin }); } catch (e) {} }
   function begin() {
-    asking = false; err('');
+    asking = false; err(''); let_in = true;
     status('Connected'); setTimeout(() => conn && linkKind(conn), 1500);
     if (!vid) openVid();
     if (soundWanted) try { conn.send({ t: 'audio', on: true }); } catch (e) {}
@@ -251,7 +267,7 @@
     // AC Remote's page below asks for its usual 6-digit code; the R1 fills in the real one.
     sessionStorage.setItem('c', '000000');
     window.fetch = tunnelFetch;
-    import('./remote.js?v=2415a');
+    import('./remote.js?v=2415b');
   }
 
   g('code').value = secret;
