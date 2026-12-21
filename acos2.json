@@ -1,11 +1,11 @@
 {
- "version": "2.4.13",
- "notes": "AC Remote from anywhere: much less delay (newest frame only, taps on their own link, sound as a call, no more doubled sound). Desktop mode: pinned apps and a grid of all apps, Home at the R1's shape, side buttons in full screen, the R1's screen is put back if AC OS2 stops in desktop mode.",
+ "version": "2.4.14",
+ "notes": "AC Remote: control works again after AC OS2 restarts (its input service is switched back on by itself); taps and keys go straight in; the screen's link is lighter and never queues old pictures.",
  "apps": [
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.13/os.ac.shell.apk",
-   "sha256": "73b534bfc881afb3fd802a09b497d0bde54d8d180a0dd599a0a20e803a8fe671"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.14/os.ac.shell.apk",
+   "sha256": "9f613f9ff1b057ebe6aff2defe7cd239e996e89ace76e25501d9233589436c2b"
   }
  ]
 }
