@@ -375,8 +375,23 @@ function start() {
   g('txt').addEventListener('keydown', e => { if (e.key === 'Enter' && g('txt').value) { fetch('/type?t=' + encodeURIComponent(g('txt').value) + '&' + q()).then(r => r.text()).then(r => note(r === 'ok' ? 'Typed on the R1.' : 'Tap a text box on the R1 first, then try again.')); g('txt').value = ''; } });
   // Full screen: just the R1's screen, as large as the window allows.
   g('full').onclick = async () => { document.body.classList.add('full'); try { const el = document.documentElement; if (el.requestFullscreen) await el.requestFullscreen(); else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen(); } catch (e) {} };
-  const leave = () => { document.body.classList.remove('full'); if (document.fullscreenElement) document.exitFullscreen(); else if (document.webkitFullscreenElement) document.webkitExitFullscreen(); };
-  g('exit').onclick = leave; document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) document.body.classList.remove('full'); });
+  // Desktop mode: the R1 lays itself out at this screen's size and sends that, full size.
+  let desktop = false;
+  g('desk').onclick = async () => {
+    const s = Math.min(1, 1280 / Math.max(innerWidth, innerHeight));
+    const w = Math.round(innerWidth * s), h = Math.round(innerHeight * s);
+    try {
+      const r = await (await fetch('/desktop?on=1&w=' + w + '&h=' + h + '&' + q())).json();
+      desktop = true; g('flat').style.aspectRatio = r.w + ' / ' + r.h; g('flat').style.height = 'auto'; g('flat').style.width = '100vw'; g('flat').style.maxHeight = '100dvh';
+      g('exit').textContent = 'Stop desktop';
+      g('full').onclick();
+    } catch (e) { note("Couldn't start desktop mode."); }
+  };
+  const leave = () => {
+    if (desktop) { desktop = false; fetch('/desktop?on=0&' + q()); g('flat').style.cssText = ''; g('exit').textContent = 'Done'; }
+    document.body.classList.remove('full'); if (document.fullscreenElement) document.exitFullscreen(); else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
+  };
+  g('exit').onclick = leave; document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !desktop) document.body.classList.remove('full'); });
   const flat = g('flat'); let fd = null; const fp = e => { const r = flat.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
   flat.addEventListener('pointerdown', e => { fd = { p: fp(e), t: Date.now() }; flat.setPointerCapture(e.pointerId); });
   flat.addEventListener('pointerup', e => { if (!fd) return; const p = fp(e), dd = Math.hypot(p[0] - fd.p[0], p[1] - fd.p[1]);
