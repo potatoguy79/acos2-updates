@@ -94,7 +94,7 @@
     if (call.metadata && call.metadata.kind === 'video') {
       const w = videoWanted; if (!w) { call.close(); return; }
       if (w.call) { try { w.call.close(); } catch (e) {} }
-      w.call = call; call.answer();
+      w.call = call; call.answer(); window.__acVideoCall = call;
       call.on('stream', s => {
         // Show each picture as soon as it arrives: no waiting to smooth things out.
         try { call.peerConnection.getReceivers().forEach(r => { try { r.playoutDelayHint = 0; } catch (e) {} try { r.jitterBufferTarget = 0; } catch (e) {} }); } catch (e) {}
