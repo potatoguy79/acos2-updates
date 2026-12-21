@@ -103,7 +103,7 @@
       st.forEach(r => {
         if (r.type === 'inbound-rtp' && r.kind === 'video') Object.assign(o, { fps: r.framesPerSecond || 0, frames: r.framesDecoded, bytes: r.bytesReceived, wait: r.jitterBufferDelay, out: r.jitterBufferEmittedCount, dec: r.totalDecodeTime, lost: r.packetsLost, froze: r.freezeCount, w: r.frameWidth, h: r.frameHeight });
         if (r.type === 'inbound-rtp' && r.kind === 'audio') Object.assign(o, { aBytes: r.bytesReceived, aWait: r.jitterBufferDelay, aOut: r.jitterBufferEmittedCount, aHidden: r.concealedSamples, aAll: r.totalSamplesReceived });
-        if (r.type === 'candidate-pair' && r.id === sel) { const a = st.get(r.localCandidateId), b = st.get(r.remoteCandidateId); o.rtt = Math.round((r.currentRoundTripTime || 0) * 1000); o.path = (a && a.candidateType) + '-' + (b && b.candidateType); o.near = !!(b && b.candidateType === 'host'); }
+        if (r.type === 'candidate-pair' && r.id === sel) { const a = st.get(r.localCandidateId), b = st.get(r.remoteCandidateId); o.rtt = Math.round((r.currentRoundTripTime || 0) * 1000); o.path = (a && a.candidateType) + '-' + (b && b.candidateType); o.near = !!(b && (b.candidateType === 'host' || /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|f[de])/i.test(b.address || ''))); }
       });
       return o;
     },
@@ -326,7 +326,7 @@
     // AC Remote's page below asks for its usual 6-digit code; the R1 fills in the real one.
     sessionStorage.setItem('c', '000000');
     window.fetch = tunnelFetch;
-    import('./remote.js?v=2415g');
+    import('./remote.js?v=2415h');
   }
 
   g('code').value = secret;
