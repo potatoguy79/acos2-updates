@@ -1,16 +1,21 @@
 {
- "version": "2.4.7",
- "notes": "New: Settings can put your recently used or most used apps at the top of Apps. Includes the Calculator fix.",
+ "version": "2.4.8",
+ "notes": "Notes and Voice Recorder lists show again; Notes gets checklists, sharing and Recently deleted; new Files app; Reminders Save button fixed; ad block switch in Controls; Controls pull-down fix; new Hidden apps screen with renaming.",
  "apps": [
   {
+   "package": "os.ac.apps",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.8/os.ac.apps.apk",
+   "sha256": "5dd292ddc4d588a079a11029ab0a1b84facef77cd56d31616b4c88770a17355c"
+  },
+  {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.7/os.ac.settings.apk",
-   "sha256": "335f8b75fa1e8bed1952ee7078938e2d6b856ec5418bb1a8b742dfd98834550e"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.8/os.ac.settings.apk",
+   "sha256": "6b27640353d6e570c910537fe2932874949369fa1a004518aa5eb2692b77a8b1"
   },
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.7/os.ac.shell.apk",
-   "sha256": "009d5765bb103fc13f3bd31308d502e3cf8c6cd79f0f39c6eb5230a0d7813cc0"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.8/os.ac.shell.apk",
+   "sha256": "11763d0791983fadf630b0c45f6ebee4fd0554f0a8ddfd42e95f722a4e86eb22"
   }
  ]
 }
