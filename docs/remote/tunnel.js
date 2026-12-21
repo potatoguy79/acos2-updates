@@ -102,7 +102,7 @@
       let sel; st.forEach(r => { if (r.type === 'transport') sel = r.selectedCandidatePairId; });
       st.forEach(r => {
         if (r.type === 'inbound-rtp' && r.kind === 'video') Object.assign(o, { fps: r.framesPerSecond || 0, frames: r.framesDecoded, bytes: r.bytesReceived, wait: r.jitterBufferDelay, out: r.jitterBufferEmittedCount, dec: r.totalDecodeTime, lost: r.packetsLost, froze: r.freezeCount, w: r.frameWidth, h: r.frameHeight });
-        if (r.type === 'inbound-rtp' && r.kind === 'audio') Object.assign(o, { aBytes: r.bytesReceived, aWait: r.jitterBufferDelay, aOut: r.jitterBufferEmittedCount, aHidden: r.concealedSamples, aAll: r.totalSamplesReceived });
+        if (r.type === 'inbound-rtp' && r.kind === 'audio' && (r.lastPacketReceivedTimestamp || 0) >= (o.aLast || 0)) Object.assign(o, { aLast: r.lastPacketReceivedTimestamp || 0, aBytes: r.bytesReceived, aWait: r.jitterBufferDelay, aOut: r.jitterBufferEmittedCount, aHidden: r.concealedSamples, aAll: r.totalSamplesReceived });
         if (r.type === 'candidate-pair' && r.id === sel) { const a = st.get(r.localCandidateId), b = st.get(r.remoteCandidateId); o.rtt = Math.round((r.currentRoundTripTime || 0) * 1000); o.path = (a && a.candidateType) + '-' + (b && b.candidateType); o.near = !!(b && (b.candidateType === 'host' || /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|f[de])/i.test(b.address || ''))); }
       });
       return o;
@@ -128,6 +128,7 @@
       try { e.receiver.playoutDelayHint = 0; } catch (x) {}
       if (e.track.kind === 'video') try { e.receiver.jitterBufferTarget = 0; } catch (x) {}
       if (!l.stream) l.stream = e.streams[0];
+      else if (e.streams[0] !== l.stream) { l.stream.getAudioTracks().forEach(t => { if (e.track.kind === 'audio' && t !== e.track) l.stream.removeTrack(t); }); l.stream.addTrack(e.track); }
     };
     pc.ondatachannel = e => { l.dc = e.channel; l.dc.onmessage = m => { if (m.data === 'k1') l.game = true; else if (m.data === 'k0') l.game = false; }; const go = () => { if (link === l && liveSound) say('a1'); }; if (l.dc.readyState === 'open') go(); else l.dc.onopen = go; };
     // Addresses on the same network go first. The ones as seen from the internet wait a moment,
@@ -147,7 +148,7 @@
       if (pc.connectionState === 'disconnected') setTimeout(() => { if (link === l && pc.connectionState !== 'connected') endLive(l, 'lost'); }, 5000);
     };
     door({ op: 'start', n });
-    measure(l);
+    measure(l); trim(l);
   }
   // How far the picture is ahead of the sound: the browser knows when, on the R1's clock, what's
   // playing right now was made. Steadied over the last few seconds.
@@ -156,7 +157,7 @@
     while (link === l) {
       await new Promise(r => setTimeout(r, 500));
       if (!l.up || !liveSound || l.game !== false) { seen.length = 0; l.ahead = 0; continue; }
-      let v, a; try { (await l.pc.getStats()).forEach(r => { if (r.type === 'inbound-rtp') { if (r.kind === 'video') v = r; else a = r; } }); } catch (e) { continue; }
+      let v, a; try { (await l.pc.getStats()).forEach(r => { if (r.type === 'inbound-rtp') { if (r.kind === 'video') v = r; else if (!a || (r.lastPacketReceivedTimestamp || 0) >= (a.lastPacketReceivedTimestamp || 0)) a = r; } }); } catch (e) { continue; }
       if (!v || !a) continue;
       let ahead = NaN;
       if (v.estimatedPlayoutTimestamp && a.estimatedPlayoutTimestamp) ahead = v.estimatedPlayoutTimestamp - a.estimatedPlayoutTimestamp;
@@ -167,6 +168,24 @@
       const mid = [...seen].sort((x, y) => x - y)[seen.length >> 1];
       const want = Math.max(0, Math.min(1400, mid));
       if (Math.abs(want - (l.ahead || 0)) > 25) l.ahead = want;
+    }
+  }
+  // After a stall the browser holds on to a big reserve of sound, so it's heard late for
+  // minutes. Once the link has been fine for a while, ask the R1 for a new, empty line.
+  async function trim(l) {
+    let was = null, calm = 0, last = 0;
+    while (link === l) {
+      await new Promise(r => setTimeout(r, 1000));
+      if (!l.up || !liveSound) { was = null; calm = 0; continue; }
+      let v, a; try { (await l.pc.getStats()).forEach(r => { if (r.type === 'inbound-rtp') { if (r.kind === 'video') v = r; else if (!a || r.jitterBufferEmittedCount && (r.lastPacketReceivedTimestamp || 0) >= (a.lastPacketReceivedTimestamp || 0)) a = r; } }); } catch (e) { continue; }
+      if (!v || !a) continue;
+      if (was && was.id === a.id) {
+        const heard = a.jitterBufferEmittedCount - was.n, wait = (a.jitterBufferDelay - was.d) * 1000 / Math.max(1, heard);
+        const fine = v.packetsLost - was.lost <= 1 && a.packetsLost - was.alost <= 1 && heard > 24000;
+        calm = fine && wait > (l.game ? 250 : 700) ? calm + 1 : 0;
+        if (calm >= 6 && performance.now() - last > 30000) { last = performance.now(); calm = 0; say('r'); }
+      }
+      was = { id: a.id, n: a.jitterBufferEmittedCount, d: a.jitterBufferDelay, lost: v.packetsLost, alost: a.packetsLost };
     }
   }
   async function onRtc(m) {
@@ -180,7 +199,7 @@
     }
     if (m.op !== 'offer') return;
     try {
-      l.t0 = performance.now();
+      l.t0 = l.t0 || performance.now();
       await l.pc.setRemoteDescription({ type: 'offer', sdp: m.sdp.replace(/^a=candidate:(?!.* typ host ).*\r?\n/gm, '') });
       l.set = true; l.early.forEach(c => l.pc.addIceCandidate(c).catch(() => {}));
       const a = await l.pc.createAnswer();
@@ -326,7 +345,7 @@
     // AC Remote's page below asks for its usual 6-digit code; the R1 fills in the real one.
     sessionStorage.setItem('c', '000000');
     window.fetch = tunnelFetch;
-    import('./remote.js?v=2415h');
+    import('./remote.js?v=2416a');
   }
 
   g('code').value = secret;
