@@ -25,6 +25,7 @@
   // fetch() for AC Remote, over the link. Answers come back as a stream, like a real fetch.
   function tunnelFetch(url, opts = {}) {
     const path = typeof url === 'string' ? url : url.url;
+    if (/^\/(tap|key)\?/.test(path) && say('q' + path)) return Promise.resolve(new Response('ok'));
     return new Promise((resolve, reject) => {
       if (!conn || !conn.open) return reject(new TypeError('Not connected to the R1'));
       const via = bulk(path) && vid && vid.open ? vid : conn;
@@ -52,6 +53,7 @@
   // How long the link itself takes there and back (no work on the R1): acTunnel.ping().
   const pongs = new Map(); let pingN = 0;
   function onData(m) {
+    if (m && m.t === 'rtc') { onRtc(m); return; }
     if (m && m.t === 'pong') { const f = pongs.get(m.n); if (f) { pongs.delete(m.n); f(); } return; }
     const p = m && pend.get(m.id); if (!p) return;
     if (m.t === 'head') {
@@ -72,17 +74,27 @@
   }
 
   // The R1's sound comes as a call: compressed and timed by the browser, like a video call.
-  let player = null, soundWanted = false, videoWanted = null;
+  let player = null, soundWanted = false;
   window.acTunnel = {
     ping(via) {
       const c = via === 'vid' ? vid : conn; if (!c) return Promise.resolve(-1);
       const n = ++pingN, t = performance.now();
       return new Promise(r => { pongs.set(n, () => r(Math.round(performance.now() - t))); tx(c, { t: 'ping', n }); setTimeout(() => { if (pongs.delete(n)) r(-1); }, 5000); });
     },
-    // The screen as live video: onStream(stream) when it starts, onEnd() if it stops.
-    video(on, onStream, onEnd) {
-      videoWanted = on ? { onStream, onEnd, call: null } : null;
-      try { conn && conn.send({ t: 'video', on }); } catch (e) {}
+    // The live link: onStream(stream) when it starts, onEnd(why) when it stops.
+    live(on, onStream, onEnd) { stopLive('stopped here'); if (on) startLive(onStream, onEnd); },
+    // A finger, live: 'd'own, 'm'ove, 'u'p, in fractions of the screen. False: no live link right now.
+    touch(kind, x, y) { return say(kind + ',' + x.toFixed(4) + ',' + y.toFixed(4)); },
+    get isLive() { return !!(link && link.up); },
+    // Numbers on how it's going, for the ?stats line.
+    async stats() {
+      if (!link) return null; const o = {}; const st = await link.pc.getStats();
+      st.forEach(r => {
+        if (r.type === 'inbound-rtp' && r.kind === 'video') Object.assign(o, { fps: r.framesPerSecond || 0, frames: r.framesDecoded, bytes: r.bytesReceived, wait: r.jitterBufferDelay, out: r.jitterBufferEmittedCount, dec: r.totalDecodeTime, lost: r.packetsLost, froze: r.freezeCount, w: r.frameWidth, h: r.frameHeight });
+        if (r.type === 'inbound-rtp' && r.kind === 'audio') Object.assign(o, { aBytes: r.bytesReceived, aWait: r.jitterBufferDelay, aOut: r.jitterBufferEmittedCount, aHidden: r.concealedSamples, aAll: r.totalSamplesReceived });
+        if (r.type === 'candidate-pair' && r.nominated && r.state === 'succeeded') { const a = st.get(r.localCandidateId), b = st.get(r.remoteCandidateId); o.rtt = Math.round((r.currentRoundTripTime || 0) * 1000); o.path = (a && a.candidateType) + '-' + (b && b.candidateType); }
+      });
+      return o;
     },
     audio(on) {
       soundWanted = on;
@@ -90,20 +102,51 @@
       if (!on && player) { player.pause(); player.srcObject = null; }
     },
   };
+  // The live link: a connection of its own, straight to AC OS2, that carries the screen, the
+  // sound (in step with it) and touches. The link above only introduces the two sides.
+  let link = null, linkN = Date.now() % 1e9;
+  const say = t => { if (!link || !link.dc || link.dc.readyState !== 'open') return false; try { link.dc.send(t); return true; } catch (e) { return false; } };
+  const door = o => { try { conn && conn.send(Object.assign({ t: 'rtc' }, o)); } catch (e) {} };
+  function startLive(onStream, onEnd) {
+    const n = ++linkN;
+    const pc = new RTCPeerConnection({ iceServers: ICE.iceServers, iceTransportPolicy: ICE.iceTransportPolicy || 'all', bundlePolicy: 'max-bundle' });
+    const l = link = { n, pc, dc: null, up: false, onEnd, early: [], set: false, stream: null };
+    pc.ontrack = e => {
+      // Show each picture as soon as it's here: no waiting to smooth things out.
+      try { e.receiver.playoutDelayHint = 0; } catch (x) {}
+      if (e.track.kind === 'video') try { e.receiver.jitterBufferTarget = 0; } catch (x) {}
+      if (!l.stream) l.stream = e.streams[0];
+    };
+    pc.ondatachannel = e => { l.dc = e.channel; };
+    pc.onicecandidate = e => { if (e.candidate) door({ op: 'ice', n, mid: e.candidate.sdpMid, line: e.candidate.sdpMLineIndex, c: e.candidate.candidate }); };
+    pc.onconnectionstatechange = () => {
+      if (link !== l) return;
+      if (pc.connectionState === 'connected' && !l.up) { l.up = true; onStream(l.stream); }
+      if (pc.connectionState === 'failed') endLive(l, 'lost');
+    };
+    door({ op: 'start', n });
+  }
+  async function onRtc(m) {
+    const l = link; if (!l || m.n !== l.n) return;
+    if (m.op === 'end') { endLive(l, m.why); return; }
+    if (m.op === 'ice') { const c = { candidate: m.c, sdpMid: m.mid, sdpMLineIndex: m.line }; if (l.set) l.pc.addIceCandidate(c).catch(() => {}); else l.early.push(c); return; }
+    if (m.op !== 'offer') return;
+    try {
+      await l.pc.setRemoteDescription({ type: 'offer', sdp: m.sdp });
+      l.set = true; l.early.forEach(c => l.pc.addIceCandidate(c).catch(() => {}));
+      const a = await l.pc.createAnswer();
+      // Music and games, not a voice call: stereo, at a good quality.
+      const op = (a.sdp.match(/a=rtpmap:(\d+) opus\/48000/i) || [])[1];
+      if (op) a.sdp = a.sdp.replace(new RegExp('(a=fmtp:' + op + ' [^\\r\\n]*)'), '$1;stereo=1;sprop-stereo=1;maxaveragebitrate=128000');
+      await l.pc.setLocalDescription(a);
+      door({ op: 'answer', n: l.n, sdp: l.pc.localDescription.sdp });
+    } catch (e) { console.error('live link', e); endLive(l, String(e)); }
+  }
+  function endLive(l, why) { if (link !== l) return; link = null; try { l.pc.close(); } catch (e) {} l.onEnd && l.onEnd(why); }
+  function stopLive() { const l = link; if (!l) return; say('x'); door({ op: 'stop', n: l.n }); link = null; setTimeout(() => { try { l.pc.close(); } catch (e) {} }, 100); }
+  addEventListener('pagehide', () => say('x'));
+
   function takeCall(call) {
-    if (call.metadata && call.metadata.kind === 'video') {
-      const w = videoWanted; if (!w) { call.close(); return; }
-      if (w.call) { try { w.call.close(); } catch (e) {} }
-      w.call = call; call.answer(); window.__acVideoCall = call;
-      call.on('stream', s => {
-        // Show each picture as soon as it arrives: no waiting to smooth things out.
-        try { call.peerConnection.getReceivers().forEach(r => { try { r.playoutDelayHint = 0; } catch (e) {} try { r.jitterBufferTarget = 0; } catch (e) {} }); } catch (e) {}
-        w.onStream(s);
-      });
-      call.on('close', () => { if (videoWanted === w && w.call === call) { videoWanted = null; w.onEnd && w.onEnd(); } });
-      call.on('error', () => {});
-      return;
-    }
     call.answer();
     call.on('stream', s => {
       if (!soundWanted) { call.close(); return; }
@@ -183,7 +226,6 @@
     c.on('close', () => {
       if (conn === c) {
         conn = null; failAll(); status('Reconnecting');
-        if (videoWanted) { const w = videoWanted; videoWanted = null; try { w.call && w.call.close(); } catch (e) {} w.onEnd && w.onEnd(); }
         if (vid) { try { vid.close(); } catch (e) {} vid = null; }
         setTimeout(connect, 2000);
       }
@@ -209,7 +251,7 @@
     // AC Remote's page below asks for its usual 6-digit code; the R1 fills in the real one.
     sessionStorage.setItem('c', '000000');
     window.fetch = tunnelFetch;
-    import('./remote.js?v=2412b');
+    import('./remote.js?v=2415a');
   }
 
   g('code').value = secret;

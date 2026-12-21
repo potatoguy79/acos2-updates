@@ -222,18 +222,23 @@ function screenPoint(e) {
 }
 let mode = null, down = null, wheelY = 0, wheelX = 0, acc = 0;
 function roll(d) { wheelSpin += d * 0.02; acc += d; if (Math.abs(acc) > 36) { key(acc < 0 ? 'volup' : 'voldown'); acc = 0; } }
+const in01 = v => Math.max(0, Math.min(1, v));
+// A finger on the R1's screen as it moves (from anywhere, over the live link). False without one:
+// then the tap or swipe is sent whole when the finger lifts.
+const finger = (kind, p) => !!(window.acTunnel && window.acTunnel.touch && window.acTunnel.touch(kind, p[0], p[1]));
 function wire() {
   const c = renderer.domElement; c.style.touchAction = 'none';
   c.addEventListener('pointerdown', e => {
     c.setPointerCapture(e.pointerId);
     const h = hit(e, [screenMesh, wheel, ptt, cameraHit]);
-    if (h && h.object === screenMesh) { mode = 'screen'; down = { p: [h.uv.x, 1 - h.uv.y], t: Date.now() }; }
+    if (h && h.object === screenMesh) { mode = 'screen'; down = { p: [h.uv.x, 1 - h.uv.y], t: Date.now() }; down.live = finger('d', toR1(down.p)); }
     else if (h && h.object === wheel) { mode = 'wheel'; wheelY = e.clientY; wheelX = e.clientX; }
     else if (h && h.object === ptt) { mode = null; ptt.position.x -= 0.5; setTimeout(() => ptt.position.x += 0.5, 160); key('jarvis'); note('Jarvis is listening on the R1.'); }
     else if (h && h.object === cameraHit) { mode = null; key('camera'); note('Opening the camera on the R1.'); }
     else { mode = 'tilt'; down = { x: e.clientX, y: e.clientY, ax: aimX, ay: aimY }; }
   });
   c.addEventListener('pointermove', e => {
+    if (mode === 'screen' && down && down.live) { const p = screenPoint(e); if (p) { down.last = toR1(p.map(in01)); finger('m', down.last); } return; }
     if (mode === 'wheel') {
       // Turned sideways, the wheel rolls left and right on screen.
       const d = rot === 1 ? -(e.clientX - wheelX) : rot === 3 ? (e.clientX - wheelX) : (e.clientY - wheelY);
@@ -248,7 +253,8 @@ function wire() {
     }
   });
   c.addEventListener('pointerup', e => {
-    if (mode === 'screen' && down) {
+    if (mode === 'screen' && down && down.live) { const p = screenPoint(e); finger('u', p ? toR1(p.map(in01)) : down.last || toR1(down.p)); }
+    else if (mode === 'screen' && down) {
       const p = screenPoint(e) || down.p, ms = Math.max(50, Date.now() - down.t), dd = Math.hypot(p[0] - down.p[0], p[1] - down.p[1]);
       const a = toR1(down.p), b = toR1([Math.max(0, Math.min(1, p[0])), Math.max(0, Math.min(1, p[1]))]);
       let u = '/tap?x=' + a[0].toFixed(4) + '&y=' + a[1].toFixed(4) + '&ms=' + Math.min(ms, 1500);
@@ -258,6 +264,7 @@ function wire() {
     if (mode === 'tilt') { aimX = REST_X; aimY = REST_Y; }
     mode = null; down = null;
   });
+  c.addEventListener('pointercancel', () => { if (mode === 'screen' && down && down.live) finger('u', down.last || toR1(down.p)); mode = null; down = null; });
   c.addEventListener('wheel', e => { const h = hit(e, [wheel, screenMesh]); if (h && h.object === wheel) { e.preventDefault(); roll(e.deltaY); } }, { passive: false });
 }
 
@@ -343,33 +350,56 @@ async function poll() {
     } catch (e) { fails++; lost(); await new Promise(s => setTimeout(s, Math.min(3000, 400 * fails))); }
   }
 }
-// From anywhere: the screen comes as live video (like a video call) when the R1 can send it.
-// It's drawn onto the model's screen each frame, and shown as-is in full screen.
-// Resolves false if video never started (an older R1): then the pictures come one by one.
-function videoFrames() {
+// From anywhere: the live link carries the screen as video, with the R1's sound in step.
+// It's drawn onto the model's screen, or shown as-is in full screen. Resolves 'again' when
+// it stopped after working (so it's started afresh), false if it never started (then the
+// pictures come one by one). ?pictures skips it.
+let sound = false, player = null;
+function liveVideo() {
   return new Promise(done => {
-    const vt = window.acTunnel; if (!vt || !vt.video || !/[?&]video\b/.test(location.search)) return done(false);
-    const sx = screenCanvas.getContext('2d');
-    const hidden = Object.assign(document.createElement('video'), { muted: true, autoplay: true, playsInline: true });
-    hidden.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
-    document.body.append(hidden);
-    let started = false;
-    const giveUp = setTimeout(() => { if (!started) { vt.video(false); hidden.remove(); done(false); } }, 7000);
-    vt.video(true, stream => {
-      started = true; clearTimeout(giveUp);
-      hidden.srcObject = stream; hidden.play().catch(() => {});
-      const fv = g('flatv'); fv.srcObject = stream; fv.play().catch(() => {}); document.body.classList.add('vid');
+    const vt = window.acTunnel; if (!vt || !vt.live || /[?&]pictures\b/.test(location.search)) return done(false);
+    const sx = screenCanvas.getContext('2d', { alpha: false });
+    const v = Object.assign(document.createElement('video'), { muted: !sound, autoplay: true, playsInline: true });
+    v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+    document.body.append(v);
+    let started = false, over = false, seen = 0, watch = 0;
+    const end = why => {
+      if (over) return; over = true; clearTimeout(giveUp); clearInterval(watch);
+      if (why) console.log('live link ended:', why);
+      document.body.classList.remove('vid'); v.srcObject = null; v.remove(); player = null; lost();
+      done(started ? 'again' : false);
+    };
+    const giveUp = setTimeout(() => { if (!started) { vt.live(false); end('no picture in 15 s'); } }, 15000);
+    vt.live(true, stream => {
+      v.srcObject = stream; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); player = v;
+      const fv = g('flatv'); fv.srcObject = stream; fv.play().catch(() => {});
       const onFrame = () => {
-        if (hidden.videoWidth) { paint(sx, hidden, hidden.videoWidth, hidden.videoHeight); screenTex.needsUpdate = true; live(); }
-        if (hidden.requestVideoFrameCallback) hidden.requestVideoFrameCallback(onFrame); else requestAnimationFrame(onFrame);
+        if (over) return;
+        if (v.videoWidth) {
+          if (!started) { started = true; clearTimeout(giveUp); document.body.classList.add('vid'); }
+          seen = Date.now();
+          frameLand = v.videoWidth > v.videoHeight;
+          // In full screen the video shows itself: no need to draw the model's screen too.
+          if (!document.body.classList.contains('full')) { paint(sx, v, v.videoWidth, v.videoHeight); screenTex.needsUpdate = true; }
+          live();
+        }
+        if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(onFrame); else requestAnimationFrame(onFrame);
       };
       onFrame();
-    }, () => { document.body.classList.remove('vid'); hidden.remove(); lost(); clearTimeout(giveUp); done(started ? 'again' : false); });
+      // The R1 sends at least two pictures a second, even of a still screen: 5 s of nothing
+      // means the link has died, so a new one is made instead of leaving a frozen picture.
+      let hid = false;
+      watch = setInterval(() => {
+        if (document.hidden) { hid = true; return; }       // browsers pause video in a hidden tab
+        if (hid) { hid = false; seen = Date.now(); return; }
+        if (started && v.requestVideoFrameCallback && Date.now() - seen > 5000) { vt.live(false); end('picture froze'); }
+      }, 1000);
+    }, end);
   });
 }
 async function frames() {
   let streamFails = 0;
-  for (;;) { if ((await videoFrames()) !== 'again') break; await new Promise(r => setTimeout(r, 1500)); }
+  for (let never = 0; never < 2;) { if ((await liveVideo()) === 'again') never = 0; else never++; if (!window.acTunnel) break; await new Promise(r => setTimeout(r, 800)); }
   for (;;) {
     try { await stream(); } catch (e) {
       streamFails++; fails++; lost();
@@ -392,10 +422,24 @@ async function state() {
   }
 }
 
+// ?stats: how the live link is doing, in one line at the bottom, for finding what's slow.
+async function numbers() {
+  const el = document.createElement('div'); el.id = 'stats'; document.body.append(el);
+  el.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;font:12px/1.5 ui-monospace,monospace;color:#cfcfc8;background:#000a;padding:4px 8px;border-radius:8px;pointer-events:none';
+  let a = null;
+  for (;;) {
+    await new Promise(r => setTimeout(r, 1000));
+    const b = await window.acTunnel.stats().catch(() => null);
+    if (!b || b.frames == null) { el.textContent = 'no live link'; a = null; continue; }
+    if (a) el.textContent = Math.round(b.fps) + ' fps, ' + Math.round((b.bytes - a.bytes) * 8 / 1000) + ' kb/s, round trip ' + b.rtt + ' ms, buffer ' + Math.round((b.wait - a.wait) * 1000 / Math.max(1, b.out - a.out)) + ' ms, sound buffer ' + Math.round((b.aWait - a.aWait) * 1000 / Math.max(1, b.aOut - a.aOut)) + ' ms, lost ' + b.lost + ', freezes ' + b.froze + ', ' + b.path;
+    a = b;
+  }
+}
+
 let started = false;
 function start() {
   if (started) return; started = true;
-  build(); frames(); state();
+  build(); frames(); state(); if (/[?&]stats\b/.test(location.search)) numbers();
   document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => key(b.dataset.k));
   g('txt').addEventListener('keydown', e => { if (e.key === 'Enter' && g('txt').value) { fetch('/type?t=' + encodeURIComponent(g('txt').value) + '&' + q()).then(r => r.text()).then(r => note(r === 'ok' ? 'Typed on the R1.' : 'Tap a text box on the R1 first, then try again.')); g('txt').value = ''; } });
   // Full screen: the R1's screen as large as the window allows, with its buttons down the
@@ -434,9 +478,16 @@ function start() {
   let fd = null, flat = flats[0];
   const fp = e => { const r = flat.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
   flats.forEach(el => {
-  el.addEventListener('pointerdown', e => { flat = el; fd = { p: fp(e), t: Date.now() }; el.setPointerCapture(e.pointerId); });
-  el.addEventListener('pointerup', e => { if (!fd) return; const p = fp(e), dd = Math.hypot(p[0] - fd.p[0], p[1] - fd.p[1]);
-    let u = '/tap?x=' + fd.p[0].toFixed(4) + '&y=' + fd.p[1].toFixed(4) + '&ms=' + Math.min(Math.max(50, Date.now() - fd.t), 1500); if (dd > 0.02) u += '&x2=' + p[0].toFixed(4) + '&y2=' + p[1].toFixed(4); fetch(u + '&' + q()); fd = null; });
+    el.addEventListener('pointerdown', e => { e.preventDefault(); flat = el; fd = { p: fp(e), t: Date.now() }; el.setPointerCapture(e.pointerId); fd.live = finger('d', fd.p); });
+    el.addEventListener('pointermove', e => { if (fd && fd.live) finger('m', fp(e).map(in01)); });
+    el.addEventListener('pointercancel', e => { if (fd && fd.live) finger('u', fp(e).map(in01)); fd = null; });
+    el.addEventListener('pointerup', e => {
+      if (!fd) return; const p = fp(e), f = fd; fd = null;
+      if (f.live) { finger('u', p.map(in01)); return; }
+      let u = '/tap?x=' + f.p[0].toFixed(4) + '&y=' + f.p[1].toFixed(4) + '&ms=' + Math.min(Math.max(50, Date.now() - f.t), 1500);
+      if (Math.hypot(p[0] - f.p[0], p[1] - f.p[1]) > 0.02) u += '&x2=' + p[0].toFixed(4) + '&y2=' + p[1].toFixed(4);
+      fetch(u + '&' + q());
+    });
   });
   // Files: drop anywhere on the page, or pick them.
   async function send(list) { for (const f of list) { note('Sending ' + f.name + '…'); try { const r = await fetch('/upload?name=' + encodeURIComponent(f.name) + '&type=' + encodeURIComponent(f.type) + '&' + q(), { method: 'POST', body: f }); note(r.ok ? 'Sent ' + f.name + ' to the R1.' : "Couldn't send " + f.name + '.'); } catch (e) { note("Couldn't send " + f.name + '.'); } } }
@@ -450,7 +501,8 @@ function start() {
     const s = g('snd');
     // From anywhere: the R1 sends its sound as a call instead (compressed, steady).
     if (window.acTunnel) {
-      const on = !s.classList.contains('on'); s.classList.toggle('on', on); window.acTunnel.audio(on);
+      const on = sound = !s.classList.contains('on'); s.classList.toggle('on', on);
+      if (player) { player.muted = !on; player.play().catch(() => {}); } else window.acTunnel.audio(on);
       note(on ? "Playing the R1's sound here." : 'Sound is off here.'); return;
     }
     if (ctx) { stop && stop(); ctx.close(); ctx = null; s.classList.remove('on'); note('Sound is off here.'); return; }
