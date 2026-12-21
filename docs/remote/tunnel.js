@@ -103,7 +103,7 @@
       st.forEach(r => {
         if (r.type === 'inbound-rtp' && r.kind === 'video') Object.assign(o, { fps: r.framesPerSecond || 0, frames: r.framesDecoded, bytes: r.bytesReceived, wait: r.jitterBufferDelay, out: r.jitterBufferEmittedCount, dec: r.totalDecodeTime, lost: r.packetsLost, froze: r.freezeCount, w: r.frameWidth, h: r.frameHeight });
         if (r.type === 'inbound-rtp' && r.kind === 'audio') Object.assign(o, { aBytes: r.bytesReceived, aWait: r.jitterBufferDelay, aOut: r.jitterBufferEmittedCount, aHidden: r.concealedSamples, aAll: r.totalSamplesReceived });
-        if (r.type === 'candidate-pair' && r.id === sel) { const a = st.get(r.localCandidateId), b = st.get(r.remoteCandidateId); o.rtt = Math.round((r.currentRoundTripTime || 0) * 1000); o.path = (a && a.candidateType) + '-' + (b && b.candidateType); }
+        if (r.type === 'candidate-pair' && r.id === sel) { const a = st.get(r.localCandidateId), b = st.get(r.remoteCandidateId); o.rtt = Math.round((r.currentRoundTripTime || 0) * 1000); o.path = (a && a.candidateType) + '-' + (b && b.candidateType); o.near = !!(b && b.candidateType === 'host'); }
       });
       return o;
     },
@@ -130,7 +130,16 @@
       if (!l.stream) l.stream = e.streams[0];
     };
     pc.ondatachannel = e => { l.dc = e.channel; l.dc.onmessage = m => { if (m.data === 'k1') l.game = true; else if (m.data === 'k0') l.game = false; }; const go = () => { if (link === l && liveSound) say('a1'); }; if (l.dc.readyState === 'open') go(); else l.dc.onopen = go; };
-    pc.onicecandidate = e => { if (e.candidate) door({ op: 'ice', n, mid: e.candidate.sdpMid, line: e.candidate.sdpMLineIndex, c: e.candidate.candidate }); };
+    // Addresses on the same network go first. The ones as seen from the internet wait a moment,
+    // and aren't used at all if the two have met by then: two devices in one room could
+    // otherwise end up talking by way of the internet provider, which loses most of it.
+    l.far = c => !/ typ host /.test(c + ' ');
+    l.later = f => { const w = Math.max(0, (l.t0 || performance.now()) + 1500 - performance.now()); setTimeout(() => { if (link === l && !l.up) f(); }, w); };
+    pc.onicecandidate = e => {
+      if (!e.candidate || !e.candidate.candidate) return;
+      const go = () => door({ op: 'ice', n, mid: e.candidate.sdpMid, line: e.candidate.sdpMLineIndex, c: e.candidate.candidate });
+      if (l.far(e.candidate.candidate)) l.later(go); else go();
+    };
     pc.onconnectionstatechange = () => {
       if (link !== l) return;
       if (pc.connectionState === 'connected' && !l.up) { l.up = true; onStream(l.stream); }
@@ -163,17 +172,23 @@
   async function onRtc(m) {
     const l = link; if (!l || m.n !== l.n) return;
     if (m.op === 'end') { endLive(l, m.why); return; }
-    if (m.op === 'ice') { const c = { candidate: m.c, sdpMid: m.mid, sdpMLineIndex: m.line }; if (l.set) l.pc.addIceCandidate(c).catch(() => {}); else l.early.push(c); return; }
+    if (m.op === 'ice') {
+      const c = { candidate: m.c, sdpMid: m.mid, sdpMLineIndex: m.line };
+      const add = () => { if (l.set) l.pc.addIceCandidate(c).catch(() => {}); else l.early.push(c); };
+      if (l.far(m.c)) l.later(add); else add();
+      return;
+    }
     if (m.op !== 'offer') return;
     try {
-      await l.pc.setRemoteDescription({ type: 'offer', sdp: m.sdp });
+      l.t0 = performance.now();
+      await l.pc.setRemoteDescription({ type: 'offer', sdp: m.sdp.replace(/^a=candidate:(?!.* typ host ).*\r?\n/gm, '') });
       l.set = true; l.early.forEach(c => l.pc.addIceCandidate(c).catch(() => {}));
       const a = await l.pc.createAnswer();
       // Music and games, not a voice call: stereo, at a good quality.
       const op = (a.sdp.match(/a=rtpmap:(\d+) opus\/48000/i) || [])[1];
       if (op) a.sdp = a.sdp.replace(new RegExp('(a=fmtp:' + op + ' [^\\r\\n]*)'), '$1;stereo=1;sprop-stereo=1;maxaveragebitrate=128000');
       await l.pc.setLocalDescription(a);
-      door({ op: 'answer', n: l.n, sdp: l.pc.localDescription.sdp });
+      door({ op: 'answer', n: l.n, sdp: l.pc.localDescription.sdp.replace(/^a=candidate:(?!.* typ host ).*\r?\n/gm, '') });
     } catch (e) { console.error('live link', e); endLive(l, String(e)); }
   }
   function endLive(l, why) { if (link !== l) return; link = null; try { l.pc.close(); } catch (e) {} l.onEnd && l.onEnd(why); }
@@ -311,7 +326,7 @@
     // AC Remote's page below asks for its usual 6-digit code; the R1 fills in the real one.
     sessionStorage.setItem('c', '000000');
     window.fetch = tunnelFetch;
-    import('./remote.js?v=2415e');
+    import('./remote.js?v=2415f');
   }
 
   g('code').value = secret;
