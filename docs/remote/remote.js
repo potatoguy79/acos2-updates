@@ -437,7 +437,11 @@ async function numbers() {
     await new Promise(r => setTimeout(r, 1000));
     const b = await window.acTunnel.stats().catch(() => null);
     if (!b || b.frames == null) { el.textContent = 'no live link'; a = null; continue; }
-    if (a) el.textContent = Math.round(b.fps) + ' fps, ' + Math.round((b.bytes - a.bytes) * 8 / 1000) + ' kb/s, round trip ' + b.rtt + ' ms, buffer ' + Math.round((b.wait - a.wait) * 1000 / Math.max(1, b.out - a.out)) + ' ms, sound buffer ' + Math.round((b.aWait - a.aWait) * 1000 / Math.max(1, b.aOut - a.aOut)) + ' ms, lost ' + b.lost + ', freezes ' + b.froze + ', ' + b.path;
+    if (a) {
+      const n = b.frames - a.frames, heard = b.aOut - a.aOut;
+      el.textContent = (n <= 3 ? 'still (nothing moving)' : n + ' fps, ' + Math.round((b.bytes - a.bytes) * 8 / 1000) + ' kb/s, buffer ' + Math.round((b.wait - a.wait) * 1000 / Math.max(1, b.out - a.out)) + ' ms')
+        + ', round trip ' + b.rtt + ' ms, lost ' + Math.max(0, b.lost - a.lost) + (heard > 0 ? ', sound buffer ' + Math.round((b.aWait - a.aWait) * 1000 / heard) + ' ms' : ', sound off') + ', ' + (/relay/.test(b.path) ? 'through a relay' : 'direct');
+    }
     a = b;
   }
 }
