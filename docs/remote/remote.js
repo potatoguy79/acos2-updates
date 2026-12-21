@@ -395,12 +395,12 @@ function start() {
     try {
       const r = await (await fetch('/desktop?on=1&w=' + w + '&h=' + h + '&' + q())).json();
       desktop = true; g('flat').style.aspectRatio = r.w + ' / ' + r.h; g('flat').style.height = 'auto'; g('flat').style.width = 'calc(100vw - 152px)'; g('flat').style.maxHeight = '100dvh';
-      g('exit').textContent = 'Stop desktop';
+      g('exit').textContent = 'Stop'; g('exit').title = 'Stop desktop mode';
       g('full').onclick();
     } catch (e) { note("Couldn't start desktop mode."); }
   };
   const leave = () => {
-    if (desktop) { desktop = false; fetch('/desktop?on=0&' + q()); g('flat').style.cssText = ''; g('exit').textContent = 'Done'; }
+    if (desktop) { desktop = false; fetch('/desktop?on=0&' + q()); g('flat').style.cssText = ''; g('exit').textContent = 'Done'; g('exit').title = ''; }
     document.body.classList.remove('full'); if (document.fullscreenElement) document.exitFullscreen(); else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
   };
   g('exit').onclick = leave; document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !desktop) document.body.classList.remove('full'); });
