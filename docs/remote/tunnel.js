@@ -165,7 +165,7 @@
       if (!(ahead > -200 && ahead < 1500)) continue;          // a stall, not a measurement
       seen.push(ahead); if (seen.length > 7) seen.shift();
       const mid = [...seen].sort((x, y) => x - y)[seen.length >> 1];
-      const want = Math.max(0, Math.min(600, mid));
+      const want = Math.max(0, Math.min(1400, mid));
       if (Math.abs(want - (l.ahead || 0)) > 25) l.ahead = want;
     }
   }
@@ -326,7 +326,7 @@
     // AC Remote's page below asks for its usual 6-digit code; the R1 fills in the real one.
     sessionStorage.setItem('c', '000000');
     window.fetch = tunnelFetch;
-    import('./remote.js?v=2415f');
+    import('./remote.js?v=2415g');
   }
 
   g('code').value = secret;

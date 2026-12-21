@@ -381,22 +381,26 @@ function liveVideo() {
         if (!document.body.classList.contains('full')) { paint(sx, img, w, h); screenTex.needsUpdate = true; }
         else if (document.body.classList.contains('held') && fx) { if (fc.width !== w || fc.height !== h) { fc.width = w; fc.height = h; } fx.drawImage(img, 0, 0); }
       };
-      const line = []; let ticking = false;                // pictures waiting their turn
+      const line = [], spare = []; let ticking = false;    // pictures waiting their turn (copies, reused)
+      const copy = (w, h) => {
+        const k = spare.pop() || document.createElement('canvas'); if (k.width !== w || k.height !== h) { k.width = w; k.height = h; }
+        k.getContext('2d', { alpha: false }).drawImage(v, 0, 0); return k;
+      };
       const turn = () => {
         const now = performance.now(); let f = null;
-        while (line.length && line[0].at <= now + 4) { if (f) f.img.close(); f = line.shift(); }
-        if (f) { put(f.img, f.img.displayWidth, f.img.displayHeight); f.img.close(); }
-        if (line.length && !over) requestAnimationFrame(turn); else { ticking = false; line.splice(0).forEach(x => x.img.close()); }
+        while (line.length && line[0].at <= now + 4) { if (f) spare.push(f.img); f = line.shift(); }
+        if (f) { put(f.img, f.img.width, f.img.height); spare.push(f.img); }
+        if (line.length && !over) requestAnimationFrame(turn); else { ticking = false; line.length = 0; }
       };
       const onFrame = () => {
         if (over) return;
         if (v.videoWidth) {
           if (!started) { started = true; clearTimeout(giveUp); document.body.classList.add('vid'); }
           seen = Date.now();
-          const lag = window.VideoFrame ? vt.lag() : 0, held = lag > 30;
+          const lag = vt.lag(), held = lag > 30;
           document.body.classList.toggle('held', held);
           let kept = false;
-          if (held && line.length < 40) try { line.push({ img: new VideoFrame(v), at: performance.now() + lag }); kept = true; } catch (e) {}
+          if (held && line.length < 90) { line.push({ img: copy(v.videoWidth, v.videoHeight), at: performance.now() + lag }); kept = true; }
           if (kept) { if (!ticking) { ticking = true; requestAnimationFrame(turn); } }
           else put(v, v.videoWidth, v.videoHeight);
           live();
