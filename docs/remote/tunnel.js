@@ -23,8 +23,10 @@
   let vidTarget = 0;
 
   // fetch() for AC Remote, over the link. Answers come back as a stream, like a real fetch.
+  const webFetch = window.fetch.bind(window);
   function tunnelFetch(url, opts = {}) {
-    const path = typeof url === 'string' ? url : url.url;
+    const path = typeof url === 'string' ? url : (url.url || String(url));
+    if (/^https?:/.test(path)) return webFetch(url, opts);      // the wider web, not the R1
     if (/^\/(tap|key)\?/.test(path) && say('q' + path)) return Promise.resolve(new Response('ok'));
     return new Promise((resolve, reject) => {
       if (!conn || !conn.open) return reject(new TypeError('Not connected to the R1'));
@@ -178,7 +180,9 @@
     if (!secret) return;
     err(''); g('ask').textContent = 'Finding your R1…';
     if (!peer || peer.destroyed) {
-      peer = new Peer({ config: ICE, debug: 1 });
+      // A name of its own making: asking the matchmaker for one uses fetch(), which by then goes
+      // to the R1 (that's how it used to get stuck on "Reconnecting" for good).
+      peer = new Peer('acb-' + crypto.randomUUID(), { config: ICE, debug: 1 });
       peer.on('error', e => {
         if (e.type === 'peer-unavailable') {
           g('ask').textContent = 'Type the code from AC Remote → From anywhere on your R1';
@@ -267,7 +271,7 @@
     // AC Remote's page below asks for its usual 6-digit code; the R1 fills in the real one.
     sessionStorage.setItem('c', '000000');
     window.fetch = tunnelFetch;
-    import('./remote.js?v=2415b');
+    import('./remote.js?v=2415c');
   }
 
   g('code').value = secret;
