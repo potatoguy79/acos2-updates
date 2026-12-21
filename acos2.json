@@ -1,11 +1,11 @@
 {
- "version": "2.4.14",
- "notes": "AC Remote: control works again after AC OS2 restarts (its input service is switched back on by itself); taps and keys go straight in; the screen's link is lighter and never queues old pictures.",
+ "version": "2.4.15",
+ "notes": "AC Remote from anywhere, rebuilt: the screen goes through the R1's video chip (smooth, far less delay), touch follows your finger live, sound plays in step with videos and even with the R1's volume at 0, games show instantly, and it comes back by itself after a drop.",
  "apps": [
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.14/os.ac.shell.apk",
-   "sha256": "9f613f9ff1b057ebe6aff2defe7cd239e996e89ace76e25501d9233589436c2b"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.15/os.ac.shell.apk",
+   "sha256": "a81f721b9a2d70d105d2ac020ee313acb3479d920101c1a162831953f0ee9996"
   }
  ]
 }
