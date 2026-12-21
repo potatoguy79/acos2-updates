@@ -153,12 +153,16 @@
   // How far the picture is ahead of the sound: the browser knows when, on the R1's clock, what's
   // playing right now was made. Steadied over the last few seconds.
   async function measure(l) {
-    const seen = []; let was = null;
+    const seen = []; let was = null, energy = null, loud = 0;
     while (link === l) {
       await new Promise(r => setTimeout(r, 500));
       if (!l.up || !liveSound || l.game !== false) { seen.length = 0; l.ahead = 0; continue; }
       let v, a; try { (await l.pc.getStats()).forEach(r => { if (r.type === 'inbound-rtp') { if (r.kind === 'video') v = r; else if (!a || (r.lastPacketReceivedTimestamp || 0) >= (a.lastPacketReceivedTimestamp || 0)) a = r; } }); } catch (e) { continue; }
       if (!v || !a) continue;
+      // Nothing to line up with while it's silent: menus and the camera answer right away.
+      if (a.totalAudioEnergy == null || energy == null || a.totalAudioEnergy < energy || a.totalAudioEnergy - energy > 1e-7) loud = performance.now();
+      energy = a.totalAudioEnergy;
+      const quiet = performance.now() - loud > 4000; if (quiet) l.ahead = 0;
       let ahead = NaN;
       if (v.estimatedPlayoutTimestamp && a.estimatedPlayoutTimestamp) ahead = v.estimatedPlayoutTimestamp - a.estimatedPlayoutTimestamp;
       else if (was) ahead = (a.jitterBufferDelay - was.jitterBufferDelay) * 1000 / Math.max(1, a.jitterBufferEmittedCount - was.jitterBufferEmittedCount);
@@ -167,7 +171,7 @@
       seen.push(ahead); if (seen.length > 7) seen.shift();
       const mid = [...seen].sort((x, y) => x - y)[seen.length >> 1];
       const want = Math.max(0, Math.min(1400, mid));
-      if (Math.abs(want - (l.ahead || 0)) > 25) l.ahead = want;
+      if (!quiet && Math.abs(want - (l.ahead || 0)) > 25) l.ahead = want;
     }
   }
   // After a stall the browser holds on to a big reserve of sound, so it's heard late for
@@ -188,6 +192,10 @@
       was = { id: a.id, n: a.jitterBufferEmittedCount, d: a.jitterBufferDelay, lost: v.packetsLost, alost: a.packetsLost };
     }
   }
+  // Safari holds the picture back to match the sound whenever both belong to one stream, even
+  // in a game. So the sound gets a stream of its own; lag() lines them up when it matters.
+  const apart = sdp => sdp.split(/(?=^m=)/m).map(p => !p.startsWith('m=audio') ? p
+    : p.replace(/^(a=msid:|a=ssrc:\d+ msid:)(\S+)/gm, '$1$2-sound')).join('');
   async function onRtc(m) {
     const l = link; if (!l || m.n !== l.n) return;
     if (m.op === 'end') { endLive(l, m.why); return; }
@@ -200,7 +208,7 @@
     if (m.op !== 'offer') return;
     try {
       l.t0 = l.t0 || performance.now();
-      await l.pc.setRemoteDescription({ type: 'offer', sdp: m.sdp.replace(/^a=candidate:(?!.* typ host ).*\r?\n/gm, '') });
+      await l.pc.setRemoteDescription({ type: 'offer', sdp: apart(m.sdp).replace(/^a=candidate:(?!.* typ host ).*\r?\n/gm, '') });
       l.set = true; l.early.forEach(c => l.pc.addIceCandidate(c).catch(() => {}));
       const a = await l.pc.createAnswer();
       // Music and games, not a voice call: stereo, at a good quality.
@@ -345,7 +353,7 @@
     // AC Remote's page below asks for its usual 6-digit code; the R1 fills in the real one.
     sessionStorage.setItem('c', '000000');
     window.fetch = tunnelFetch;
-    import('./remote.js?v=2416a');
+    import('./remote.js?v=2416b');
   }
 
   g('code').value = secret;
