@@ -343,8 +343,33 @@ async function poll() {
     } catch (e) { fails++; lost(); await new Promise(s => setTimeout(s, Math.min(3000, 400 * fails))); }
   }
 }
+// From anywhere: the screen comes as live video (like a video call) when the R1 can send it.
+// It's drawn onto the model's screen each frame, and shown as-is in full screen.
+// Resolves false if video never started (an older R1): then the pictures come one by one.
+function videoFrames() {
+  return new Promise(done => {
+    const vt = window.acTunnel; if (!vt || !vt.video) return done(false);
+    const sx = screenCanvas.getContext('2d');
+    const hidden = Object.assign(document.createElement('video'), { muted: true, autoplay: true, playsInline: true });
+    hidden.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+    document.body.append(hidden);
+    let started = false;
+    const giveUp = setTimeout(() => { if (!started) { vt.video(false); hidden.remove(); done(false); } }, 7000);
+    vt.video(true, stream => {
+      started = true; clearTimeout(giveUp);
+      hidden.srcObject = stream; hidden.play().catch(() => {});
+      const fv = g('flatv'); fv.srcObject = stream; fv.play().catch(() => {}); document.body.classList.add('vid');
+      const onFrame = () => {
+        if (hidden.videoWidth) { paint(sx, hidden, hidden.videoWidth, hidden.videoHeight); screenTex.needsUpdate = true; live(); }
+        if (hidden.requestVideoFrameCallback) hidden.requestVideoFrameCallback(onFrame); else requestAnimationFrame(onFrame);
+      };
+      onFrame();
+    }, () => { document.body.classList.remove('vid'); hidden.remove(); lost(); clearTimeout(giveUp); done(started ? 'again' : false); });
+  });
+}
 async function frames() {
   let streamFails = 0;
+  for (;;) { if ((await videoFrames()) !== 'again') break; await new Promise(r => setTimeout(r, 1500)); }
   for (;;) {
     try { await stream(); } catch (e) {
       streamFails++; fails++; lost();
@@ -394,20 +419,25 @@ function start() {
     const w = Math.round(W * s), h = Math.round(H * s);
     try {
       const r = await (await fetch('/desktop?on=1&w=' + w + '&h=' + h + '&' + q())).json();
-      desktop = true; g('flat').style.aspectRatio = r.w + ' / ' + r.h; g('flat').style.height = 'auto'; g('flat').style.width = 'calc(100vw - 152px)'; g('flat').style.maxHeight = '100dvh';
+      desktop = true; for (const el of [g('flat'), g('flatv')]) { if (!el) continue; el.style.aspectRatio = r.w + ' / ' + r.h; el.style.height = 'auto'; el.style.width = 'calc(100vw - 152px)'; el.style.maxHeight = '100dvh'; }
       g('exit').textContent = 'Stop'; g('exit').title = 'Stop desktop mode';
       g('full').onclick();
     } catch (e) { note("Couldn't start desktop mode."); }
   };
   const leave = () => {
-    if (desktop) { desktop = false; fetch('/desktop?on=0&' + q()); g('flat').style.cssText = ''; g('exit').textContent = 'Done'; g('exit').title = ''; }
+    if (desktop) { desktop = false; fetch('/desktop?on=0&' + q()); g('flat').style.cssText = ''; if (g('flatv')) g('flatv').style.cssText = ''; g('exit').textContent = 'Done'; g('exit').title = ''; }
     document.body.classList.remove('full'); if (document.fullscreenElement) document.exitFullscreen(); else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
   };
   g('exit').onclick = leave; document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !desktop) document.body.classList.remove('full'); });
-  const flat = g('flat'); let fd = null; const fp = e => { const r = flat.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
-  flat.addEventListener('pointerdown', e => { fd = { p: fp(e), t: Date.now() }; flat.setPointerCapture(e.pointerId); });
-  flat.addEventListener('pointerup', e => { if (!fd) return; const p = fp(e), dd = Math.hypot(p[0] - fd.p[0], p[1] - fd.p[1]);
+  // The screen in full screen: the picture (img) or, from anywhere, the live video.
+  const flats = [g('flat'), g('flatv')].filter(Boolean);
+  let fd = null, flat = flats[0];
+  const fp = e => { const r = flat.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  flats.forEach(el => {
+  el.addEventListener('pointerdown', e => { flat = el; fd = { p: fp(e), t: Date.now() }; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointerup', e => { if (!fd) return; const p = fp(e), dd = Math.hypot(p[0] - fd.p[0], p[1] - fd.p[1]);
     let u = '/tap?x=' + fd.p[0].toFixed(4) + '&y=' + fd.p[1].toFixed(4) + '&ms=' + Math.min(Math.max(50, Date.now() - fd.t), 1500); if (dd > 0.02) u += '&x2=' + p[0].toFixed(4) + '&y2=' + p[1].toFixed(4); fetch(u + '&' + q()); fd = null; });
+  });
   // Files: drop anywhere on the page, or pick them.
   async function send(list) { for (const f of list) { note('Sending ' + f.name + '…'); try { const r = await fetch('/upload?name=' + encodeURIComponent(f.name) + '&type=' + encodeURIComponent(f.type) + '&' + q(), { method: 'POST', body: f }); note(r.ok ? 'Sent ' + f.name + ' to the R1.' : "Couldn't send " + f.name + '.'); } catch (e) { note("Couldn't send " + f.name + '.'); } } }
   ['dragenter', 'dragover'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); document.body.classList.add('drop'); }));

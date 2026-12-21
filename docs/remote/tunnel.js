@@ -72,12 +72,17 @@
   }
 
   // The R1's sound comes as a call: compressed and timed by the browser, like a video call.
-  let player = null, soundWanted = false;
+  let player = null, soundWanted = false, videoWanted = null;
   window.acTunnel = {
     ping(via) {
       const c = via === 'vid' ? vid : conn; if (!c) return Promise.resolve(-1);
       const n = ++pingN, t = performance.now();
       return new Promise(r => { pongs.set(n, () => r(Math.round(performance.now() - t))); tx(c, { t: 'ping', n }); setTimeout(() => { if (pongs.delete(n)) r(-1); }, 5000); });
+    },
+    // The screen as live video: onStream(stream) when it starts, onEnd() if it stops.
+    video(on, onStream, onEnd) {
+      videoWanted = on ? { onStream, onEnd, call: null } : null;
+      try { conn && conn.send({ t: 'video', on }); } catch (e) {}
     },
     audio(on) {
       soundWanted = on;
@@ -86,6 +91,19 @@
     },
   };
   function takeCall(call) {
+    if (call.metadata && call.metadata.kind === 'video') {
+      const w = videoWanted; if (!w) { call.close(); return; }
+      if (w.call) { try { w.call.close(); } catch (e) {} }
+      w.call = call; call.answer();
+      call.on('stream', s => {
+        // Show each picture as soon as it arrives: no waiting to smooth things out.
+        try { call.peerConnection.getReceivers().forEach(r => { try { r.playoutDelayHint = 0; } catch (e) {} try { r.jitterBufferTarget = 0; } catch (e) {} }); } catch (e) {}
+        w.onStream(s);
+      });
+      call.on('close', () => { if (videoWanted === w && w.call === call) { videoWanted = null; w.onEnd && w.onEnd(); } });
+      call.on('error', () => {});
+      return;
+    }
     call.answer();
     call.on('stream', s => {
       if (!soundWanted) { call.close(); return; }
@@ -165,6 +183,7 @@
     c.on('close', () => {
       if (conn === c) {
         conn = null; failAll(); status('Reconnecting');
+        if (videoWanted) { const w = videoWanted; videoWanted = null; try { w.call && w.call.close(); } catch (e) {} w.onEnd && w.onEnd(); }
         if (vid) { try { vid.close(); } catch (e) {} vid = null; }
         setTimeout(connect, 2000);
       }
@@ -190,7 +209,7 @@
     // AC Remote's page below asks for its usual 6-digit code; the R1 fills in the real one.
     sessionStorage.setItem('c', '000000');
     window.fetch = tunnelFetch;
-    import('./remote.js');
+    import('./remote.js?v=2412a');
   }
 
   g('code').value = secret;
