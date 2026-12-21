@@ -1,21 +1,11 @@
 {
- "version": "2.4.10",
- "notes": "Smarter offline brain: open Offline brain and tap Get the smarter brain (1.6 GB on Wi-Fi).",
+ "version": "2.4.11",
+ "notes": "Offline brain back to the quick one (about 8 s an answer); the bigger brain was too slow for the R1.",
  "apps": [
   {
-   "package": "os.ac.apps",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.10/os.ac.apps.apk",
-   "sha256": "5dd292ddc4d588a079a11029ab0a1b84facef77cd56d31616b4c88770a17355c"
-  },
-  {
-   "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.10/os.ac.settings.apk",
-   "sha256": "b600e0719ef704b937b1ed470db4efe87da220f5fe4fc3979b29060ae851ee1a"
-  },
-  {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.10/os.ac.shell.apk",
-   "sha256": "c7b8a214cd83b8c744fffd1d949287e81afe958d385cc7a84e4940a502f26594"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.11/os.ac.shell.apk",
+   "sha256": "bc9d06e91018ddaabebc443b382c532ef762fe6e21fc3e1013753d0b84f9ad82"
   }
  ]
 }
