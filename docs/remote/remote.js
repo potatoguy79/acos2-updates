@@ -225,19 +225,29 @@ function roll(d) { wheelSpin += d * 0.02; acc += d; if (Math.abs(acc) > 36) { ke
 const in01 = v => Math.max(0, Math.min(1, v));
 // A finger on the R1's screen as it moves (from anywhere, over the live link). False without one:
 // then the tap or swipe is sent whole when the finger lifts.
-const finger = (kind, p) => !!(window.acTunnel && window.acTunnel.touch && window.acTunnel.touch(kind, p[0], p[1]));
+let held = null;                       // where the finger that's down is
+const finger = (kind, p) => {
+  if (!(window.acTunnel && window.acTunnel.touch && window.acTunnel.touch(kind, p[0], p[1]))) { if (kind === 'u') held = null; return false; }
+  held = kind === 'u' ? null : p; return true;
+};
+// While it's down, the R1 hears so twice a second. If that stops, it lifts the finger itself.
+setInterval(() => { if (held) finger('m', held); }, 500);
+// Leaving the page with a finger down lifts it.
+const letGo = () => { if (held) finger('u', held); };
+addEventListener('blur', letGo); addEventListener('pagehide', letGo); document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
 function wire() {
   const c = renderer.domElement; c.style.touchAction = 'none';
   c.addEventListener('pointerdown', e => {
     c.setPointerCapture(e.pointerId);
     const h = hit(e, [screenMesh, wheel, ptt, cameraHit]);
-    if (h && h.object === screenMesh) { mode = 'screen'; down = { p: [h.uv.x, 1 - h.uv.y], t: Date.now() }; down.live = finger('d', toR1(down.p)); }
+    if (h && h.object === screenMesh) { mode = 'screen'; down = { id: e.pointerId, p: [h.uv.x, 1 - h.uv.y], t: Date.now() }; down.live = finger('d', toR1(down.p)); }
     else if (h && h.object === wheel) { mode = 'wheel'; wheelY = e.clientY; wheelX = e.clientX; }
     else if (h && h.object === ptt) { mode = null; ptt.position.x -= 0.5; setTimeout(() => ptt.position.x += 0.5, 160); key('jarvis'); note('Jarvis is listening on the R1.'); }
     else if (h && h.object === cameraHit) { mode = null; key('camera'); note('Opening the camera on the R1.'); }
     else { mode = 'tilt'; down = { x: e.clientX, y: e.clientY, ax: aimX, ay: aimY }; }
   });
   c.addEventListener('pointermove', e => {
+    if (mode === 'screen' && down && down.id !== e.pointerId) return;
     if (mode === 'screen' && down && down.live) { const p = screenPoint(e); if (p) { down.last = toR1(p.map(in01)); finger('m', down.last); } return; }
     if (mode === 'wheel') {
       // Turned sideways, the wheel rolls left and right on screen.
@@ -253,6 +263,7 @@ function wire() {
     }
   });
   c.addEventListener('pointerup', e => {
+    if (mode === 'screen' && down && down.id !== e.pointerId) return;   // an earlier finger: the newest one counts
     if (mode === 'screen' && down && down.live) { const p = screenPoint(e); finger('u', p ? toR1(p.map(in01)) : down.last || toR1(down.p)); }
     else if (mode === 'screen' && down) {
       const p = screenPoint(e) || down.p, ms = Math.max(50, Date.now() - down.t), dd = Math.hypot(p[0] - down.p[0], p[1] - down.p[1]);
@@ -264,7 +275,7 @@ function wire() {
     if (mode === 'tilt') { aimX = REST_X; aimY = REST_Y; }
     mode = null; down = null;
   });
-  c.addEventListener('pointercancel', () => { if (mode === 'screen' && down && down.live) finger('u', down.last || toR1(down.p)); mode = null; down = null; });
+  c.addEventListener('pointercancel', e => { if (mode === 'screen' && down && down.id !== e.pointerId) return; if (mode === 'screen' && down && down.live) finger('u', down.last || toR1(down.p)); mode = null; down = null; });
   c.addEventListener('wheel', e => { const h = hit(e, [wheel, screenMesh]); if (h && h.object === wheel) { e.preventDefault(); roll(e.deltaY); } }, { passive: false });
 }
 
@@ -507,19 +518,27 @@ function start() {
   g('exit').onclick = leave; document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !desktop) document.body.classList.remove('full'); });
   // The screen in full screen: the picture (img) or, from anywhere, the live video.
   const flats = [g('flat'), g('flatv'), g('flatc')].filter(Boolean);
-  let fd = null, flat = flats[0];
-  const fp = e => { const r = flat.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
-  flats.forEach(el => {
-    el.addEventListener('pointerdown', e => { e.preventDefault(); flat = el; fd = { p: fp(e), t: Date.now() }; el.setPointerCapture(e.pointerId); fd.live = finger('d', fd.p); });
-    el.addEventListener('pointermove', e => { if (fd && fd.live) finger('m', fp(e).map(in01)); });
-    el.addEventListener('pointercancel', e => { if (fd && fd.live) finger('u', fp(e).map(in01)); fd = null; });
-    el.addEventListener('pointerup', e => {
-      if (!fd) return; const p = fp(e), f = fd; fd = null;
-      if (f.live) { finger('u', p.map(in01)); return; }
-      let u = '/tap?x=' + f.p[0].toFixed(4) + '&y=' + f.p[1].toFixed(4) + '&ms=' + Math.min(Math.max(50, Date.now() - f.t), 1500);
-      if (Math.hypot(p[0] - f.p[0], p[1] - f.p[1]) > 0.02) u += '&x2=' + p[0].toFixed(4) + '&y2=' + p[1].toFixed(4);
-      fetch(u + '&' + q());
-    });
+  let fd = null;
+  // The whole full-screen area follows the finger, not the picture under it: the picture can
+  // change layers (video or held) mid-swipe, and a layer that's gone never says the finger lifted.
+  const area = g('flatwrap');
+  const fp = e => { const r = fd.box; return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  area.addEventListener('pointerdown', e => {
+    if (!flats.includes(e.target)) return;
+    e.preventDefault(); fd = { id: e.pointerId, box: e.target.getBoundingClientRect(), t: Date.now() }; fd.p = fp(e);
+    try { area.setPointerCapture(e.pointerId); } catch (x) {}
+    fd.live = finger('d', fd.p);
+  });
+  const mine = e => fd && fd.id === e.pointerId;
+  area.addEventListener('pointermove', e => { if (mine(e) && fd.live) finger('m', fp(e).map(in01)); });
+  const gone = e => { if (!mine(e)) return; if (fd.live) finger('u', fp(e).map(in01)); fd = null; };
+  area.addEventListener('pointercancel', gone); area.addEventListener('lostpointercapture', gone);
+  area.addEventListener('pointerup', e => {
+    if (!mine(e)) return; const p = fp(e), f = fd; fd = null;
+    if (f.live) { finger('u', p.map(in01)); return; }
+    let u = '/tap?x=' + f.p[0].toFixed(4) + '&y=' + f.p[1].toFixed(4) + '&ms=' + Math.min(Math.max(50, Date.now() - f.t), 1500);
+    if (Math.hypot(p[0] - f.p[0], p[1] - f.p[1]) > 0.02) u += '&x2=' + p[0].toFixed(4) + '&y2=' + p[1].toFixed(4);
+    fetch(u + '&' + q());
   });
   // Files: drop anywhere on the page, or pick them.
   async function send(list) { for (const f of list) { note('Sending ' + f.name + '…'); try { const r = await fetch('/upload?name=' + encodeURIComponent(f.name) + '&type=' + encodeURIComponent(f.type) + '&' + q(), { method: 'POST', body: f }); note(r.ok ? 'Sent ' + f.name + ' to the R1.' : "Couldn't send " + f.name + '.'); } catch (e) { note("Couldn't send " + f.name + '.'); } } }
