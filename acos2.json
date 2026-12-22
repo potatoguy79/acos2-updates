@@ -1,11 +1,11 @@
 {
- "version": "2.4.15",
- "notes": "AC Remote from anywhere, rebuilt: the screen goes through the R1's video chip (smooth, far less delay), touch follows your finger live, sound plays in step with videos and even with the R1's volume at 0, games show instantly, and it comes back by itself after a drop.",
+ "version": "2.4.16",
+ "notes": "AC Remote: far less delay on iPad, taps and swipes that don't get stuck, your EQ on the streamed sound, sound that survives a reconnect, Play goes to the app on screen, and taps at the sides reach the game.",
  "apps": [
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.15/os.ac.shell.apk",
-   "sha256": "a81f721b9a2d70d105d2ac020ee313acb3479d920101c1a162831953f0ee9996"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.16/os.ac.shell.apk",
+   "sha256": "c8da9fb9d9247971c1f7182ce94360bd3a8c4848241b44e36b5e071b2a3287cf"
   }
  ]
 }
