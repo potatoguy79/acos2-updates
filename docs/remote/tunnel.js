@@ -27,7 +27,7 @@
   function tunnelFetch(url, opts = {}) {
     const path = typeof url === 'string' ? url : (url.url || String(url));
     if (/^https?:/.test(path)) return webFetch(url, opts);      // the wider web, not the R1
-    if (/^\/(tap|key)\?/.test(path) && say('q' + path)) return Promise.resolve(new Response('ok'));
+    if (/^\/(tap|key)\?/.test(path) && say('q' + path)) { if (link) link.touched = performance.now(); return Promise.resolve(new Response('ok')); }
     return new Promise((resolve, reject) => {
       if (!conn || !conn.open) return reject(new TypeError('Not connected to the R1'));
       const via = bulk(path) && vid && vid.open ? vid : conn;
@@ -354,7 +354,7 @@
     // AC Remote's page below asks for its usual 6-digit code; the R1 fills in the real one.
     sessionStorage.setItem('c', '000000');
     window.fetch = tunnelFetch;
-    import('./remote.js?v=2416h');
+    import('./remote.js?v=2416i');
   }
 
   g('code').value = secret;
