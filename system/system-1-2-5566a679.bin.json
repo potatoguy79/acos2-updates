@@ -1,0 +1,13 @@
+{
+ "from": 1,
+ "to": 2,
+ "file": "system-1-2-5566a679.bin",
+ "size": 3733106,
+ "sha256": "5566a6798a6cae849838fdef4d99f733aa026f3bf605e3129dbb6796cac72c04",
+ "headers": [
+  "FILE_HASH=VWameYpsroSYOP3vTZn3M6oCbzv2BeMSnbtnlsrHLAQ=",
+  "FILE_SIZE=3733106",
+  "METADATA_HASH=FGxGgCRbesPxD4FPjAfmVYuQAClfjybom7u36lQFQQA=",
+  "METADATA_SIZE=21844"
+ ]
+}
