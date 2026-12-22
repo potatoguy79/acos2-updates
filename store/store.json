@@ -1,0 +1,26 @@
+{
+ "items": [
+  {
+   "id": "com.andrescampos.taterpeeler",
+   "name": "TaterPeeler",
+   "by": "Andres Campos",
+   "tagline": "Peel potatoes. Lots of them.",
+   "about": "Peel potatoes. Lots of them. Unlock new peelers as you go, beat your best in the 60-second Rush, and cut and fry your own fries.\n\nThere's more past the kitchen sink: work the night shift at Tater Corner, slice potatoes out of the air, play hot potato in TaterMaster, dress up a potato pet, or design a potato of your own.",
+   "version": "5.0",
+   "code": 83,
+   "whatsNew": "Version 5.0, the biggest update yet.\n\nDesign your own potato: its shape, its colours inside and out, and a pattern, then paint on it.\nYour potato pet knows 45 new tricks.\nIf you have an older TaterPeeler, turn on Cloud save first, then uninstall it before getting this one. Just this once.",
+   "updated": "2026-12-21",
+   "size": 142915994,
+   "sha256": "248459c0c9f782c0bae6bd2bfcdbe126424ae138de14672a0198f5363461010f",
+   "key": "91ece4ed8281788882980b15b533e8ce268e49f137a01fa4c0d1eb640626aff0",
+   "parts": [
+    "com.andrescampos.taterpeeler/app-83.0",
+    "com.andrescampos.taterpeeler/app-83.1",
+    "com.andrescampos.taterpeeler/app-83.2",
+    "com.andrescampos.taterpeeler/app-83.3"
+   ],
+   "icon": "com.andrescampos.taterpeeler/icon.png",
+   "shots": []
+  }
+ ]
+}
