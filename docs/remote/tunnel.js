@@ -86,7 +86,7 @@
     // The live link: onStream(stream) when it starts, onEnd(why) when it stops.
     live(on, onStream, onEnd) { stopLive('stopped here'); if (on) startLive(onStream, onEnd); },
     // A finger, live: 'd'own, 'm'ove, 'u'p, in fractions of the screen. False: no live link right now.
-    touch(kind, x, y) { return say(kind + ',' + x.toFixed(4) + ',' + y.toFixed(4)); },
+    touch(kind, x, y) { if (link) link.touched = performance.now(); return say(kind + ',' + x.toFixed(4) + ',' + y.toFixed(4)); },
     // Resolves once the R1 has let this browser in (again).
     async ready() { while (!(conn && conn.open && let_in)) await new Promise(r => setTimeout(r, 200)); },
     // The R1's sound along with the picture, or not.
@@ -95,10 +95,11 @@
     // How long to hold each picture back (ms) so it lines up with its sound. Sound needs a
     // small reserve to play smoothly; pictures don't wait for it. In a game that's how it
     // should be; for a video, the lips would be ahead of the words.
-    lag() { return link && link.up && liveSound && link.game === false ? link.ahead || 0 : 0; },
+    // While you're touching the R1, what your finger does matters more than the sound.
+    lag() { return link && link.up && performance.now() - (link.touched || -1e9) > 2500 && liveSound && link.game === false ? link.ahead || 0 : 0; },
     // Numbers on how it's going, for the ?stats line.
     async stats() {
-      if (!link) return null; const o = { game: link.game, held: Math.round(window.acTunnel.lag()) }; const st = await link.pc.getStats();
+      if (!link) return null; const o = { made: link.made, game: link.game, held: Math.round(window.acTunnel.lag()) }; const st = await link.pc.getStats();
       let sel; st.forEach(r => { if (r.type === 'transport') sel = r.selectedCandidatePairId; });
       st.forEach(r => {
         if (r.type === 'inbound-rtp' && r.kind === 'video') Object.assign(o, { fps: r.framesPerSecond || 0, frames: r.framesDecoded, bytes: r.bytesReceived, wait: r.jitterBufferDelay, out: r.jitterBufferEmittedCount, dec: r.totalDecodeTime, lost: r.packetsLost, froze: r.freezeCount, w: r.frameWidth, h: r.frameHeight });
@@ -130,7 +131,7 @@
       if (!l.stream) l.stream = e.streams[0];
       else if (e.streams[0] !== l.stream) { l.stream.getAudioTracks().forEach(t => { if (e.track.kind === 'audio' && t !== e.track) l.stream.removeTrack(t); }); l.stream.addTrack(e.track); }
     };
-    pc.ondatachannel = e => { l.dc = e.channel; l.dc.onmessage = m => { if (m.data === 'k1') l.game = true; else if (m.data === 'k0') l.game = false; }; const go = () => { if (link === l && liveSound) say('a1'); }; if (l.dc.readyState === 'open') go(); else l.dc.onopen = go; };
+    pc.ondatachannel = e => { l.dc = e.channel; l.dc.onmessage = m => { if (m.data === 'k1') l.game = true; else if (m.data === 'k0') l.game = false; else if (m.data[0] === 'f') l.made = +m.data.slice(1); }; const go = () => { if (link === l && liveSound) say('a1'); }; if (l.dc.readyState === 'open') go(); else l.dc.onopen = go; };
     // Addresses on the same network go first. The ones as seen from the internet wait a moment,
     // and aren't used at all if the two have met by then: two devices in one room could
     // otherwise end up talking by way of the internet provider, which loses most of it.
@@ -353,7 +354,7 @@
     // AC Remote's page below asks for its usual 6-digit code; the R1 fills in the real one.
     sessionStorage.setItem('c', '000000');
     window.fetch = tunnelFetch;
-    import('./remote.js?v=2416e');
+    import('./remote.js?v=2416f');
   }
 
   g('code').value = secret;

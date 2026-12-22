@@ -230,6 +230,9 @@ const finger = (kind, p) => {
   if (!(window.acTunnel && window.acTunnel.touch && window.acTunnel.touch(kind, p[0], p[1]))) { if (kind === 'u') held = null; return false; }
   held = kind === 'u' ? null : p; return true;
 };
+// Moves go out once per picture at most: an iPad reports twice as many, and each one is work for the R1.
+let moving = null;
+const move = p => { if (!moving) requestAnimationFrame(() => { const m = moving; moving = null; if (m && held) finger('m', m); }); moving = p; };
 // While it's down, the R1 hears so twice a second. If that stops, it lifts the finger itself.
 setInterval(() => { if (held) finger('m', held); }, 500);
 // Leaving the page with a finger down lifts it.
@@ -248,7 +251,7 @@ function wire() {
   });
   c.addEventListener('pointermove', e => {
     if (mode === 'screen' && down && down.id !== e.pointerId) return;
-    if (mode === 'screen' && down && down.live) { const p = screenPoint(e); if (p) { down.last = toR1(p.map(in01)); finger('m', down.last); } return; }
+    if (mode === 'screen' && down && down.live) { const p = screenPoint(e); if (p) { down.last = toR1(p.map(in01)); move(down.last); } return; }
     if (mode === 'wheel') {
       // Turned sideways, the wheel rolls left and right on screen.
       const d = rot === 1 ? -(e.clientX - wheelX) : rot === 3 ? (e.clientX - wheelX) : (e.clientY - wheelY);
@@ -472,7 +475,7 @@ async function numbers() {
     if (!b || b.frames == null) { el.textContent = 'no live link'; a = null; continue; }
     if (a) {
       const n = b.frames - a.frames, heard = b.aOut - a.aOut;
-      el.textContent = (n <= 3 && b.lost <= a.lost && b.bytes - a.bytes < 12000 ? 'still (nothing moving)' : n + ' fps, ' + Math.round((b.bytes - a.bytes) * 8 / 1000) + ' kb/s, buffer ' + Math.round((b.wait - a.wait) * 1000 / Math.max(1, b.out - a.out)) + ' ms')
+      el.textContent = (b.lost <= a.lost && (b.made != null ? b.made <= 3 : n <= 3 && b.bytes - a.bytes < 12000) ? 'still screen' : n + ' fps' + (b.made != null ? ' (R1 drew ' + b.made + ')' : '') + ', ' + Math.round((b.bytes - a.bytes) * 8 / 1000) + ' kb/s, buffer ' + Math.round((b.wait - a.wait) * 1000 / Math.max(1, b.out - a.out)) + ' ms')
         + ', round trip ' + b.rtt + ' ms, lost ' + Math.max(0, b.lost - a.lost) + (heard > 0 ? ', sound buffer ' + Math.round((b.aWait - a.aWait) * 1000 / heard) + ' ms' : ', sound off') + ', ' + (b.game ? 'game (instant)' : b.held ? 'held ' + b.held + ' ms for the sound' : 'instant') + ', ' + (/relay/.test(b.path) ? 'through a relay' : b.near ? 'straight across' : 'over the internet');
     }
     a = b;
@@ -530,7 +533,7 @@ function start() {
     fd.live = finger('d', fd.p);
   });
   const mine = e => fd && fd.id === e.pointerId;
-  area.addEventListener('pointermove', e => { if (mine(e) && fd.live) finger('m', fp(e).map(in01)); });
+  area.addEventListener('pointermove', e => { if (mine(e) && fd.live) move(fp(e).map(in01)); });
   const gone = e => { if (!mine(e)) return; if (fd.live) finger('u', fp(e).map(in01)); fd = null; };
   area.addEventListener('pointercancel', gone); area.addEventListener('lostpointercapture', gone);
   area.addEventListener('pointerup', e => {
