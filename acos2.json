@@ -33,19 +33,5 @@
    "sha256": "d52d865a2d9ed79b34a484027206f11e4119ef59b5074e4f31d9c55b28c3ce84"
   }
  ],
- "system": [
-  {
-   "from": 1,
-   "to": 2,
-   "size": 3981039,
-   "sha256": "5108d518114e2e43d2513567ab59ea912412c11fd46ca52e7cc6c180fe3d0e33",
-   "headers": [
-    "FILE_HASH=UQjVGBFOLkPSUTVnq1nqkSQSwR/UbKUufMbBgP49DjM=",
-    "FILE_SIZE=3981039",
-    "METADATA_HASH=7R0L0UCCNQpaWULSbo9+v0b+kCzIf2oGJoNrLGzGsRs=",
-    "METADATA_SIZE=61473"
-   ],
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/system/system-1-2-5108d518.bin"
-  }
- ]
+ "system": []
 }
