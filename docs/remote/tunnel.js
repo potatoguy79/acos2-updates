@@ -86,7 +86,7 @@
     // The live link: onStream(stream) when it starts, onEnd(why) when it stops.
     live(on, onStream, onEnd) { stopLive('stopped here'); if (on) startLive(onStream, onEnd); },
     // A finger, live: 'd'own, 'm'ove, 'u'p, in fractions of the screen. False: no live link right now.
-    touch(kind, x, y) { if (link) link.touched = performance.now(); return say(kind + ',' + x.toFixed(4) + ',' + y.toFixed(4)); },
+    touch(kind, x, y) { if (link) link.touched = performance.now(); return say(kind + ',' + x.toFixed(4) + ',' + y.toFixed(4) + ',' + Math.round(performance.now())); },
     // Resolves once the R1 has let this browser in (again).
     async ready() { while (!(conn && conn.open && let_in)) await new Promise(r => setTimeout(r, 200)); },
     // The R1's sound along with the picture, or not.
@@ -354,7 +354,7 @@
     // AC Remote's page below asks for its usual 6-digit code; the R1 fills in the real one.
     sessionStorage.setItem('c', '000000');
     window.fetch = tunnelFetch;
-    import('./remote.js?v=2416f');
+    import('./remote.js?v=2416g');
   }
 
   g('code').value = secret;

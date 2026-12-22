@@ -238,12 +238,15 @@ setInterval(() => { if (held) finger('m', held); }, 500);
 // Leaving the page with a finger down lifts it.
 const letGo = () => { if (held) finger('u', held); };
 addEventListener('blur', letGo); addEventListener('pagehide', letGo); document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
+// A finger is never quite still. Until it has really moved, it counts as a tap where it landed:
+// with small buttons, a wobble would otherwise turn the tap into a tiny scroll.
+const wobble = (d, e) => { if (!d.gone && Math.hypot(e.clientX - d.cx, e.clientY - d.cy) > (e.pointerType === 'mouse' ? 3 : 8)) d.gone = true; return !d.gone; };
 function wire() {
   const c = renderer.domElement; c.style.touchAction = 'none';
   c.addEventListener('pointerdown', e => {
     c.setPointerCapture(e.pointerId);
     const h = hit(e, [screenMesh, wheel, ptt, cameraHit]);
-    if (h && h.object === screenMesh) { mode = 'screen'; down = { id: e.pointerId, p: [h.uv.x, 1 - h.uv.y], t: Date.now() }; down.live = finger('d', toR1(down.p)); }
+    if (h && h.object === screenMesh) { mode = 'screen'; down = { id: e.pointerId, cx: e.clientX, cy: e.clientY, p: [h.uv.x, 1 - h.uv.y], t: Date.now() }; down.live = finger('d', toR1(down.p)); }
     else if (h && h.object === wheel) { mode = 'wheel'; wheelY = e.clientY; wheelX = e.clientX; }
     else if (h && h.object === ptt) { mode = null; ptt.position.x -= 0.5; setTimeout(() => ptt.position.x += 0.5, 160); key('jarvis'); note('Jarvis is listening on the R1.'); }
     else if (h && h.object === cameraHit) { mode = null; key('camera'); note('Opening the camera on the R1.'); }
@@ -251,7 +254,7 @@ function wire() {
   });
   c.addEventListener('pointermove', e => {
     if (mode === 'screen' && down && down.id !== e.pointerId) return;
-    if (mode === 'screen' && down && down.live) { const p = screenPoint(e); if (p) { down.last = toR1(p.map(in01)); move(down.last); } return; }
+    if (mode === 'screen' && down && down.live) { if (wobble(down, e)) return; const p = screenPoint(e); if (p) { down.last = toR1(p.map(in01)); move(down.last); } return; }
     if (mode === 'wheel') {
       // Turned sideways, the wheel rolls left and right on screen.
       const d = rot === 1 ? -(e.clientX - wheelX) : rot === 3 ? (e.clientX - wheelX) : (e.clientY - wheelY);
@@ -267,7 +270,7 @@ function wire() {
   });
   c.addEventListener('pointerup', e => {
     if (mode === 'screen' && down && down.id !== e.pointerId) return;   // an earlier finger: the newest one counts
-    if (mode === 'screen' && down && down.live) { const p = screenPoint(e); finger('u', p ? toR1(p.map(in01)) : down.last || toR1(down.p)); }
+    if (mode === 'screen' && down && down.live) { const p = wobble(down, e) ? down.p : screenPoint(e); finger('u', p ? toR1(p.map(in01)) : down.last || toR1(down.p)); }
     else if (mode === 'screen' && down) {
       const p = screenPoint(e) || down.p, ms = Math.max(50, Date.now() - down.t), dd = Math.hypot(p[0] - down.p[0], p[1] - down.p[1]);
       const a = toR1(down.p), b = toR1([Math.max(0, Math.min(1, p[0])), Math.max(0, Math.min(1, p[1]))]);
@@ -526,18 +529,25 @@ function start() {
   // change layers (video or held) mid-swipe, and a layer that's gone never says the finger lifted.
   const area = g('flatwrap');
   const fp = e => { const r = fd.box; return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  // Where the picture itself is: when its shape isn't quite its box's, there are blank edges.
+  const picture = el => {
+    const r = el.getBoundingClientRect(), w = el.videoWidth || el.naturalWidth || el.width, h = el.videoHeight || el.naturalHeight || el.height;
+    if (!w || !h) return r;
+    const k = Math.min(r.width / w, r.height / h);
+    return { left: r.left + (r.width - w * k) / 2, top: r.top + (r.height - h * k) / 2, width: w * k, height: h * k };
+  };
   area.addEventListener('pointerdown', e => {
     if (!flats.includes(e.target)) return;
-    e.preventDefault(); fd = { id: e.pointerId, box: e.target.getBoundingClientRect(), t: Date.now() }; fd.p = fp(e);
+    e.preventDefault(); fd = { id: e.pointerId, cx: e.clientX, cy: e.clientY, box: picture(e.target), t: Date.now() }; fd.p = fp(e);
     try { area.setPointerCapture(e.pointerId); } catch (x) {}
     fd.live = finger('d', fd.p);
   });
   const mine = e => fd && fd.id === e.pointerId;
-  area.addEventListener('pointermove', e => { if (mine(e) && fd.live) move(fp(e).map(in01)); });
+  area.addEventListener('pointermove', e => { if (mine(e) && fd.live && !wobble(fd, e)) move(fp(e).map(in01)); });
   const gone = e => { if (!mine(e)) return; if (fd.live) finger('u', fp(e).map(in01)); fd = null; };
   area.addEventListener('pointercancel', gone); area.addEventListener('lostpointercapture', gone);
   area.addEventListener('pointerup', e => {
-    if (!mine(e)) return; const p = fp(e), f = fd; fd = null;
+    if (!mine(e)) return; const p = wobble(fd, e) ? fd.p : fp(e), f = fd; fd = null;
     if (f.live) { finger('u', p.map(in01)); return; }
     let u = '/tap?x=' + f.p[0].toFixed(4) + '&y=' + f.p[1].toFixed(4) + '&ms=' + Math.min(Math.max(50, Date.now() - f.t), 1500);
     if (Math.hypot(p[0] - f.p[0], p[1] - f.p[1]) > 0.02) u += '&x2=' + p[0].toFixed(4) + '&y2=' + p[1].toFixed(4);
