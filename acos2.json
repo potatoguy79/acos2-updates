@@ -1,11 +1,11 @@
 {
- "version": "2.4.16",
- "notes": "AC Remote: far less delay on iPad, taps and swipes that don't get stuck, your EQ on the streamed sound, sound that survives a reconnect, Play goes to the app on screen, and taps at the sides reach the game.",
+ "version": "2.4.17",
+ "notes": "AC Remote: a finger that slows down or rests never gets stuck, and up and down buttons that scroll for you.",
  "apps": [
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.16/os.ac.shell.apk",
-   "sha256": "c8da9fb9d9247971c1f7182ce94360bd3a8c4848241b44e36b5e071b2a3287cf"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.17/os.ac.shell.apk",
+   "sha256": "8c0974afa441618c85725d63f50b03ea65b61fa3a19f4b7191a587b85fdd5a7a"
   }
  ]
 }
