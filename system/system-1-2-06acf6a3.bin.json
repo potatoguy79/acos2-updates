@@ -1,0 +1,13 @@
+{
+ "from": 1,
+ "to": 2,
+ "file": "system-1-2-06acf6a3.bin",
+ "size": 3732958,
+ "sha256": "06acf6a3b5b3854b08d411a5c32028ec0b076a0a7a9fe78d614f1b15f51b4ce9",
+ "headers": [
+  "FILE_HASH=Bqz2o7WzhUsI1BGlwyAo7AsHagp6n+eNYU8bFfUbTOk=",
+  "FILE_SIZE=3732958",
+  "METADATA_HASH=fZPhysS6ngjbVLs1K/w8RgcD0ZthL2TJmL3mOqNe2VE=",
+  "METADATA_SIZE=21692"
+ ]
+}
