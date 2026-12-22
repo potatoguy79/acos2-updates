@@ -6,7 +6,8 @@
 <style>
 [hidden]{display:none!important}
 :root{--bg:#0b0b0a;--ink:#ecebe6;--mute:#8b8981;--line:#242422;--orange:#ff4f17}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#stage,.bar,.note,.top{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif}
 body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:20px 14px calc(20px + env(safe-area-inset-bottom))}
 .top{width:min(720px,100%);display:flex;justify-content:space-between;align-items:baseline}
@@ -62,6 +63,18 @@ body:not(.vid) #flatv,body.vid #flat,body:not(.vid) #flatc,body:not(.held) #flat
 </div>
 <div id="ver"></div>
 <script src="./peerjs.min.js"></script>
-<script src="./tunnel.js?v=2416c"></script>
+<script src="./tunnel.js?v=2416d"></script>
 <script>document.getElementById("ver").textContent=(document.querySelector('script[src*="tunnel.js"]').src.split("v=")[1]||"").replace(/^(\d)(\d)(\d+)/,"$1.$2.$3")</script>
+<script>
+// Fast taps are for playing, not for zooming: Safari's double-tap zoom, magnifier and pinch are
+// kept off everything except the boxes you type in.
+(() => {
+  const typing = e => e.target.closest && e.target.closest('input');
+  let last = 0;
+  for (const id of ['stage', 'flatv', 'flatc', 'flat']) { const el = document.getElementById(id); for (const t of ['touchstart', 'touchend']) el.addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, { passive: false }); }
+  document.addEventListener('touchend', e => { const n = Date.now(); if (n - last < 400 && !typing(e) && !e.target.closest('button') && e.cancelable) e.preventDefault(); last = n; }, { passive: false });
+  document.addEventListener('dblclick', e => { if (!typing(e)) e.preventDefault(); });
+  document.addEventListener('gesturestart', e => e.preventDefault());
+})();
+</script>
 </body></html>
