@@ -372,18 +372,27 @@ async function poll() {
 // it stopped after working (so it's started afresh), false if it never started (then the
 // pictures come one by one). ?pictures skips it.
 let sound = false, player = null;
+// One player for the whole visit: Safari only lets a player make sound once a tap has started
+// it, so a new one after a reconnect would stay silent.
+let theOne = null;
+const onePlayer = () => {
+  if (theOne) return theOne;
+  theOne = Object.assign(document.createElement('video'), { autoplay: true, playsInline: true });
+  theOne.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+  document.body.append(theOne); return theOne;
+};
+// And if it's blocked all the same, the next touch anywhere brings the sound back.
+for (const t of ['pointerup', 'click', 'keydown']) addEventListener(t, () => { if (sound && player && (player.muted || player.paused)) { player.muted = false; player.play().catch(() => {}); } }, true);
 function liveVideo() {
   return new Promise(done => {
     const vt = window.acTunnel; if (!vt || !vt.live || /[?&]pictures\b/.test(location.search)) return done(false);
     const sx = screenCanvas.getContext('2d', { alpha: false });
-    const v = Object.assign(document.createElement('video'), { muted: !sound, autoplay: true, playsInline: true });
-    v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
-    document.body.append(v);
+    const v = onePlayer(); v.muted = !sound;
     let started = false, over = false, seen = 0, watch = 0;
     const end = why => {
       if (over) return; over = true; clearTimeout(giveUp); clearInterval(watch);
       if (why) console.log('live link ended:', why);
-      document.body.classList.remove('vid', 'held'); v.srcObject = null; v.remove(); player = null; lost();
+      document.body.classList.remove('vid', 'held'); v.srcObject = null; player = null; lost();
       done(started ? 'again' : false);
     };
     const giveUp = setTimeout(() => { if (!started) { vt.live(false); end('no picture in 15 s'); } }, 15000);
