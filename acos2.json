@@ -1,35 +1,35 @@
 {
- "version": "2.7.6",
+ "version": "2.7.7",
  "notes": "The first system update to arrive over Wi-Fi.\nFrom now on AC OS2 updates its own apps without asking you about each one.",
  "apps": [
   {
    "package": "os.ac.apps",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.7.6/os.ac.apps.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.7.7/os.ac.apps.apk",
    "sha256": "7f8f7ba103c9a3f0e11450898340ac98263b996650b528c0a926c8caa3f40dc7"
   },
   {
    "package": "os.ac.browser",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.7.6/os.ac.browser.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.7.7/os.ac.browser.apk",
    "sha256": "7076adc3d3cce3d10bf054b327655a384335bd4d27b786f031ac0f13646b0f57"
   },
   {
    "package": "os.ac.camera",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.7.6/os.ac.camera.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.7.7/os.ac.camera.apk",
    "sha256": "2494b4a9795d72cdf17d547f669b5bbc15bc3d9c8f4cad183cb941dd4ed87424"
   },
   {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.7.6/os.ac.settings.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.7.7/os.ac.settings.apk",
    "sha256": "c9d9b2ae8edb631d49c645588568212e87869d0f5b0091d8a58ee2884d76b84b"
   },
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.7.6/os.ac.shell.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.7.7/os.ac.shell.apk",
    "sha256": "fd41a9cab149260f7d3c05b43bcfeca44fbdb7dd45be3ffc254da990e58640c9"
   },
   {
    "package": "os.ac.store",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.7.6/os.ac.store.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.7.7/os.ac.store.apk",
    "sha256": "073cc88faafebc8083e93e3f818bded52acd3f6a6d1e33cfda7cb374493fe3b8"
   }
  ],
@@ -37,15 +37,15 @@
   {
    "from": 1,
    "to": 2,
-   "size": 3808654,
-   "sha256": "790f8c7440228045117a53afe46cf93299a4fc9b9c448289adc9ba1b68d028ae",
+   "size": 3981039,
+   "sha256": "5108d518114e2e43d2513567ab59ea912412c11fd46ca52e7cc6c180fe3d0e33",
    "headers": [
-    "FILE_HASH=eQ+MdEAigEURelOv5Gz5Mpmk/JucRIKJrcm6G2jQKK4=",
-    "FILE_SIZE=3808654",
-    "METADATA_HASH=pkYku0MuWRx2sqbonFMTIwMWRI/cv0i/MyoKEKpeHDE=",
-    "METADATA_SIZE=24836"
+    "FILE_HASH=UQjVGBFOLkPSUTVnq1nqkSQSwR/UbKUufMbBgP49DjM=",
+    "FILE_SIZE=3981039",
+    "METADATA_HASH=7R0L0UCCNQpaWULSbo9+v0b+kCzIf2oGJoNrLGzGsRs=",
+    "METADATA_SIZE=61473"
    ],
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/system/system-1-2-790f8c74.bin"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/system/system-1-2-5108d518.bin"
   }
  ]
 }
