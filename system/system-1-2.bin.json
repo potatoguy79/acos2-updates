@@ -1,0 +1,13 @@
+{
+ "from": 1,
+ "to": 2,
+ "file": "system-1-2.bin",
+ "size": 3730735,
+ "sha256": "70a9598a7387ad32d54897f4b57fd448ce75e97a8d64a467e640b3cacc02efe2",
+ "headers": [
+  "FILE_HASH=cKlZinOHrTLVSJf0tX/USM516XqNZKRn5kCzyswC7+I=",
+  "FILE_SIZE=3730735",
+  "METADATA_HASH=GIKwWPpRgdf8pNOuJ65BOUgW0gtxTyXZza947U26ujg=",
+  "METADATA_SIZE=21433"
+ ]
+}
