@@ -1,35 +1,35 @@
 {
- "version": "2.8.3",
- "notes": "Lyrics: the bottoms of p, g, y and j light up with the rest of the letter",
+ "version": "2.8.4",
+ "notes": "Apps in the Wheel style: Apple Music, Spotify, YouTube, your pinned apps, then the ones you used last\nLast used counts apps however you open them\nScrolling clicks from app to app and never stops between two",
  "apps": [
   {
    "package": "os.ac.apps",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.3/os.ac.apps.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.4/os.ac.apps.apk",
    "sha256": "7f8f7ba103c9a3f0e11450898340ac98263b996650b528c0a926c8caa3f40dc7"
   },
   {
    "package": "os.ac.browser",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.3/os.ac.browser.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.4/os.ac.browser.apk",
    "sha256": "7076adc3d3cce3d10bf054b327655a384335bd4d27b786f031ac0f13646b0f57"
   },
   {
    "package": "os.ac.camera",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.3/os.ac.camera.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.4/os.ac.camera.apk",
    "sha256": "2494b4a9795d72cdf17d547f669b5bbc15bc3d9c8f4cad183cb941dd4ed87424"
   },
   {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.3/os.ac.settings.apk",
-   "sha256": "2ecd61a2e16e63520bd86ad256c43927e111a655aff032224d12067c1dc1119a"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.4/os.ac.settings.apk",
+   "sha256": "3076ac7db5a97b03438f484a63fb8c1555c4d77a4f87f9dc057e53824f8e0cb1"
   },
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.3/os.ac.shell.apk",
-   "sha256": "f678ce37c4e96c6cacd6079804cc848929ee4fb0d243c13a89150c7ec9ed3ef6"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.4/os.ac.shell.apk",
+   "sha256": "9140ac742d0f0f0e84dd516fad181b81c724239c4ac48ff65863060507a31c33"
   },
   {
    "package": "os.ac.store",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.3/os.ac.store.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.4/os.ac.store.apk",
    "sha256": "d52d865a2d9ed79b34a484027206f11e4119ef59b5074e4f31d9c55b28c3ce84"
   }
  ]
