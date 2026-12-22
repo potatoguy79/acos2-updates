@@ -1,35 +1,35 @@
 {
- "version": "2.8.0",
- "notes": "Two styles in Settings, Themes: Classic (cleaned up) and Wheel (one big bar that follows the R1's wheel)\nWheel takes its colors from the album that's playing, or stays on one you pick, with the cover behind it if you like\nPause and skip from Home, Settings fills the screen, and Controls is tidier",
+ "version": "2.8.1",
+ "notes": "Wheel: roll the shortcuts on Home with your finger too\nBig lyrics: a song's lyrics as big as the clock (Settings, Themes)\nA smaller clock with more room for normal lyrics, and pausing never leaves two lines on top of each other",
  "apps": [
   {
    "package": "os.ac.apps",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.0/os.ac.apps.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.1/os.ac.apps.apk",
    "sha256": "7f8f7ba103c9a3f0e11450898340ac98263b996650b528c0a926c8caa3f40dc7"
   },
   {
    "package": "os.ac.browser",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.0/os.ac.browser.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.1/os.ac.browser.apk",
    "sha256": "7076adc3d3cce3d10bf054b327655a384335bd4d27b786f031ac0f13646b0f57"
   },
   {
    "package": "os.ac.camera",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.0/os.ac.camera.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.1/os.ac.camera.apk",
    "sha256": "2494b4a9795d72cdf17d547f669b5bbc15bc3d9c8f4cad183cb941dd4ed87424"
   },
   {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.0/os.ac.settings.apk",
-   "sha256": "551a1324c5a072b115d0cfa7b1b2ac5b1448e1f8d3cf8468f5c9f7fdcbe16543"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.1/os.ac.settings.apk",
+   "sha256": "2ecd61a2e16e63520bd86ad256c43927e111a655aff032224d12067c1dc1119a"
   },
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.0/os.ac.shell.apk",
-   "sha256": "2041452c4b52ed0e2d0495c299366ad5bc6ee87ee4eb870fa5ce519036882134"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.1/os.ac.shell.apk",
+   "sha256": "6ad4f420bc092d7568f28c6009aaf581918744dc39376302cf4244ecce2fcb94"
   },
   {
    "package": "os.ac.store",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.0/os.ac.store.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.1/os.ac.store.apk",
    "sha256": "d52d865a2d9ed79b34a484027206f11e4119ef59b5074e4f31d9c55b28c3ce84"
   }
  ]
