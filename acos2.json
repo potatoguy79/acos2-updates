@@ -1,35 +1,35 @@
 {
- "version": "2.6.0",
- "notes": "Jarvis does a lot more. Ask for several things at once. He can search, scroll, tap and type in your apps, read out messages and answer them, set reminders, change your theme, and learn phrases you teach him. He always asks before he sends, posts, deletes or buys anything, and keeps your messages to himself while the R1 is locked. The pixel theme has a new clock that's easy to read. The AC Store has its first game: TaterPeeler.",
+ "version": "2.7.0",
+ "notes": "Software updates work like a real phone's now: one screen, one bar, and it only downloads what changed.\nLeave the R1 charging and it updates overnight. It never restarts without you.\nIf an update keeps crashing, it undoes itself.\nYour PIN is asked for after a restart too.",
  "apps": [
   {
    "package": "os.ac.apps",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.6.0/os.ac.apps.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.7.0/os.ac.apps.apk",
    "sha256": "7f8f7ba103c9a3f0e11450898340ac98263b996650b528c0a926c8caa3f40dc7"
   },
   {
    "package": "os.ac.browser",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.6.0/os.ac.browser.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.7.0/os.ac.browser.apk",
    "sha256": "7076adc3d3cce3d10bf054b327655a384335bd4d27b786f031ac0f13646b0f57"
   },
   {
    "package": "os.ac.camera",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.6.0/os.ac.camera.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.7.0/os.ac.camera.apk",
    "sha256": "2494b4a9795d72cdf17d547f669b5bbc15bc3d9c8f4cad183cb941dd4ed87424"
   },
   {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.6.0/os.ac.settings.apk",
-   "sha256": "51b02b1bc602de15e865242e58da8e4ee17028177f377af56a740ba8bbbf949e"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.7.0/os.ac.settings.apk",
+   "sha256": "9dfa4ba259817559269f101eae71c46292acb49c8ecc3286141006b0b403d748"
   },
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.6.0/os.ac.shell.apk",
-   "sha256": "1802d57ee1772603f7944d91ed1de660fdfd65f6b1f54dc456b57109af83af59"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.7.0/os.ac.shell.apk",
+   "sha256": "fd41a9cab149260f7d3c05b43bcfeca44fbdb7dd45be3ffc254da990e58640c9"
   },
   {
    "package": "os.ac.store",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.6.0/os.ac.store.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.7.0/os.ac.store.apk",
    "sha256": "073cc88faafebc8083e93e3f818bded52acd3f6a6d1e33cfda7cb374493fe3b8"
   }
  ]
