@@ -1,11 +1,36 @@
 {
- "version": "2.4.17",
- "notes": "AC Remote: a finger that slows down or rests never gets stuck, and up and down buttons that scroll for you.",
+ "version": "2.5.0",
+ "notes": "Themes: eight looks for all of AC OS2, or make your own and share it as a QR code. AC Store is here, ready for its first games. Jarvis loads much faster and gives his memory back while you play a game. Lyrics use far less power.",
  "apps": [
   {
+   "package": "os.ac.apps",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.5.0/os.ac.apps.apk",
+   "sha256": "d2f6f5fce73279d67e744eda0d44ba49f58f1d413505833901c4d70be50889ea"
+  },
+  {
+   "package": "os.ac.browser",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.5.0/os.ac.browser.apk",
+   "sha256": "8a5be2afa6a26c212e3bbb5bb38de3d4540115b4f5e37e993564a0abe84fceca"
+  },
+  {
+   "package": "os.ac.camera",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.5.0/os.ac.camera.apk",
+   "sha256": "494a8172f28cceb44871fa5193667b6da0448e60a7ff1e15702bc7060a31deb0"
+  },
+  {
+   "package": "os.ac.settings",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.5.0/os.ac.settings.apk",
+   "sha256": "990c775988627cf6f5da1ec7340059234bf40fe106c32d6e1d2e565fa46e387f"
+  },
+  {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.4.17/os.ac.shell.apk",
-   "sha256": "8c0974afa441618c85725d63f50b03ea65b61fa3a19f4b7191a587b85fdd5a7a"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.5.0/os.ac.shell.apk",
+   "sha256": "0ade73c7457e5858662b65f8af00b0ddeffa15f0b07a3854f3c5ff22ec5c0275"
+  },
+  {
+   "package": "os.ac.store",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.5.0/os.ac.store.apk",
+   "sha256": "92dbcca333efbdf943ea326ab801fa72ec50922a065f3c8f1de97fb98d62f101"
   }
  ]
 }
