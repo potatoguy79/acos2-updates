@@ -499,17 +499,29 @@ function start() {
   if (started) return; started = true;
   build(); frames(); state(); if (/[?&]stats\b/.test(location.search)) numbers();
   document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => key(b.dataset.k));
+  // Scroll buttons: one press is one whole swipe on the R1, made by the R1 itself, so the
+  // network can't break it up. Held, it keeps going.
+  const swipe = way => { const [a, b] = way === 'down' ? [0.74, 0.3] : [0.3, 0.74]; fetch('/tap?x=0.5&y=' + a + '&x2=0.5&y2=' + b + '&ms=170&' + q()); };
+  const scroller = (b, way) => {
+    let t = 0; const stop = () => { clearInterval(t); t = 0; };
+    b.addEventListener('pointerdown', e => { if (e.button) return; stop(); swipe(way); t = setInterval(() => swipe(way), 700); });
+    for (const n of ['pointerup', 'pointercancel', 'pointerleave', 'contextmenu']) b.addEventListener(n, stop);
+    addEventListener('blur', stop);
+    b.addEventListener('click', e => { if (e.detail === 0) swipe(way); });      // from a keyboard
+  };
+  document.querySelectorAll('[data-s]').forEach(b => scroller(b, b.dataset.s));
   g('txt').addEventListener('keydown', e => { if (e.key === 'Enter' && g('txt').value) { fetch('/type?t=' + encodeURIComponent(g('txt').value) + '&' + q()).then(r => r.text()).then(r => note(r === 'ok' ? 'Typed on the R1.' : 'Tap a text box on the R1 first, then try again.')); g('txt').value = ''; } });
   // Full screen: the R1's screen as large as the window allows, with its buttons down the
   // blank sides (Back, Home and Apps on the left; music and volume on the right).
   const rail = (id, keys) => { const r = g(id); keys.forEach(k => {
     if (k === '-') { r.append(document.createElement('hr')); return; }
-    const src = document.querySelector(k.startsWith('#') ? k : '[data-k="' + k + '"]'); if (!src) return;
+    const src = document.querySelector(k.startsWith('#') ? k : k[0] === '^' ? '[data-s="' + k.slice(1) + '"]' : '[data-k="' + k + '"]'); if (!src) return;
     const b = document.createElement('button'); b.innerHTML = src.innerHTML; b.title = src.title;
+    if (k[0] === '^') { scroller(b, k.slice(1)); r.append(b); return; }
     b.onclick = () => { src.click(); if (k === '#snd') setTimeout(() => b.classList.toggle('on', src.classList.contains('on')), 300); };
     r.append(b);
   }); };
-  rail('railL', ['back', 'home', 'apps']);
+  rail('railL', ['back', 'home', 'apps', '-', '^up', '^down']);
   rail('railR', ['prev', 'playpause', 'next', '-', 'voldown', 'volup', '#snd']);
   g('full').onclick = async () => { document.body.classList.add('full'); try { const el = document.documentElement; if (el.requestFullscreen) await el.requestFullscreen(); else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen(); } catch (e) {} };
   // Desktop mode: the R1 lays itself out at this screen's size and sends that, full size.
