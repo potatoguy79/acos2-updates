@@ -20,7 +20,13 @@
     "com.andrescampos.taterpeeler/app-83.3"
    ],
    "icon": "com.andrescampos.taterpeeler/icon.png",
-   "shots": []
+   "shots": [],
+   "follow": {
+    "list": "https://potatoguy79.github.io/taterpeeler/download/files/manifest.js",
+    "file": "TaterPeeler-Android.apk",
+    "version": "https://potatoguy79.github.io/taterpeeler/version.txt",
+    "news": "https://potatoguy79.github.io/taterpeeler/data/changelog.txt"
+   }
   }
  ]
 }
