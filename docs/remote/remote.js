@@ -579,6 +579,7 @@ function start() {
   ['dragenter', 'dragover'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); document.body.classList.add('drop'); }));
   document.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('drop'); });
   document.addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('drop'); if (e.dataTransfer.files.length) send(e.dataTransfer.files); });
+  import('./files.js' + new URL(import.meta.url).search).then(m => m.addFiles({ q, note })).catch(e => console.error('files', e));
   g('pick').onclick = () => g('files').click(); g('files').onchange = e => send(e.target.files);
   // The R1's sound, played here.
   let ctx = null, stop = null;
