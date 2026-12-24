@@ -1,35 +1,35 @@
 {
- "version": "2.9.2",
- "notes": "AC Remote: a Photos and files button, to look through everything on your R1 and download it\nThe next song never keeps the last one's cover\nLyric mode works for every song, with lyrics or not\nLyrics that sometimes came out tiny are fixed, and song titles fit better\nGoing back a version asks first, and can't get mixed up with an update",
+ "version": "2.9.3",
+ "notes": "Lyrics are timed much better: every version on LRCLIB is compared, and the timing they agree on is used\nNo timed lyrics for a song? Play it once with Apple Music's lyrics page open and AC learns them\nThe lyrics page has a timing control, for the odd song that's still off",
  "apps": [
   {
    "package": "os.ac.apps",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.2/os.ac.apps.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.3/os.ac.apps.apk",
    "sha256": "b8c21283c0e13aab75511cf05ad80158ae9dc8ee2ac8d7ed530778e1441c61c9"
   },
   {
    "package": "os.ac.browser",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.2/os.ac.browser.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.3/os.ac.browser.apk",
    "sha256": "315bab085554e3ffb621c6ef5b84cc483deef8f0063fbb197635af48fd7c92e3"
   },
   {
    "package": "os.ac.camera",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.2/os.ac.camera.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.3/os.ac.camera.apk",
    "sha256": "eb2b2417f9e31393edd3e4e1aee1a1bb50ee41f13c50cec6a840ce4b7d43a705"
   },
   {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.2/os.ac.settings.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.3/os.ac.settings.apk",
    "sha256": "90cd86cd08f0e8470a46e87b5c349ca0ca8efe8443a00436e39e079bf6a605d4"
   },
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.2/os.ac.shell.apk",
-   "sha256": "ee37bf2ffca3ec1f61f5bf23adbb50ecfec34d41cc77780966da2b9eba41d154"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.3/os.ac.shell.apk",
+   "sha256": "89ceccf51c189739a932f6f7734c81a2d982a6cf0569d3c509439b78657c1202"
   },
   {
    "package": "os.ac.store",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.2/os.ac.store.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.3/os.ac.store.apk",
    "sha256": "3b224bbdf9757de3599e75e445ba2dab81c7679f294f483e9df79d5aa776a3c8"
   }
  ]
