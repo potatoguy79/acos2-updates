@@ -1,35 +1,35 @@
 {
- "version": "2.8.9",
- "notes": "Pause a song and the big clock comes back; press play and the lyrics return",
+ "version": "2.9.0",
+ "notes": "New lyric animation: the old line drifts up and away, and the new one floats in word by word",
  "apps": [
   {
    "package": "os.ac.apps",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.9/os.ac.apps.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.0/os.ac.apps.apk",
    "sha256": "4945ba675d2d3a763b95bc329559aa400aa88a8c6fbc7f1ffdf306c00a72f118"
   },
   {
    "package": "os.ac.browser",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.9/os.ac.browser.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.0/os.ac.browser.apk",
    "sha256": "4531847a1dae3c3bf2bfd7e36fd679a9d5ee58c36c1d88e59e46c570f8a847ba"
   },
   {
    "package": "os.ac.camera",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.9/os.ac.camera.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.0/os.ac.camera.apk",
    "sha256": "9fb9f4944f111d278f9d58e7fe5ead5daa4c85c8e9a73cb07b7c17f10d2eea17"
   },
   {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.9/os.ac.settings.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.0/os.ac.settings.apk",
    "sha256": "1afa8e530d6af2a4844bd76053c8eda4b906ea0de45ebb5e043d2d5ac9ce27c7"
   },
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.9/os.ac.shell.apk",
-   "sha256": "2abb3e6922b9afd2f823d0b0c1e9eb4d63bc04999d21a9e5e5be1d6f99906bd2"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.0/os.ac.shell.apk",
+   "sha256": "ea92b30ad7ab9740b205df2bc991fe574c61d730f80e43a32c6a9b5e425a995c"
   },
   {
    "package": "os.ac.store",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.8.9/os.ac.store.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.0/os.ac.store.apk",
    "sha256": "9f6075aa94be7fb5ced17aa48dc5746d248659a6ec48419e347fa3e433ca228e"
   }
  ]
