@@ -1,35 +1,35 @@
 {
- "version": "2.9.7",
- "notes": "TVs that have both AirPlay and Google Cast: choose which one is used, right under the TV's name. It's AirPlay unless you change it, and each TV remembers its own.",
+ "version": "2.9.8",
+ "notes": "AirPlay on Samsung TVs: the picture no longer stands still, and it's in time with the sound.\nWords not sung yet are sharp on the TV, and the thin line that followed the lit words is gone.\nCasting again right after stopping connects by itself.",
  "apps": [
   {
    "package": "os.ac.apps",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.7/os.ac.apps.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.8/os.ac.apps.apk",
    "sha256": "8b5cbd9e1abc20ff66ddec8a1974958153a285521b7a6b7c7d7bc3cdefc196ec"
   },
   {
    "package": "os.ac.browser",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.7/os.ac.browser.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.8/os.ac.browser.apk",
    "sha256": "82371556ffdd62535f3fa817889681308c45b17abb81eeccef80de3c02b62137"
   },
   {
    "package": "os.ac.camera",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.7/os.ac.camera.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.8/os.ac.camera.apk",
    "sha256": "ebcb03dec505b7425eb23caa5ce16edd83d43bac03441a28403e1ff3ab749cfd"
   },
   {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.7/os.ac.settings.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.8/os.ac.settings.apk",
    "sha256": "623d6e6cefffda3ad6991d88f32784860256052ff6362f0320fabd62bccac18d"
   },
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.7/os.ac.shell.apk",
-   "sha256": "574556f5ad9862caf8da3f2d40c1f4759e1b1557d683a2d2a46c66580f3775b4"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.8/os.ac.shell.apk",
+   "sha256": "57e3f9246549d0f556a314004ba359cb2a242809816bc15aec39368b77b09aae"
   },
   {
    "package": "os.ac.store",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.7/os.ac.store.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.8/os.ac.store.apk",
    "sha256": "ebc72969a5a5ecb46659d403ba1b93883871f06f16bf1511695701390d60198f"
   }
  ]
