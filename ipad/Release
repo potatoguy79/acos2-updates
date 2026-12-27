@@ -7,6 +7,6 @@ Architectures: iphoneos-arm
 Components: main
 Description: AC Music for the iPad
 MD5Sum:
- 2fb601b6bd59da6170c3eb1a539974aa 387 Packages
- 0c0bf87ba5a06fad96c1d081c17109ab 295 Packages.gz
- f0af4a52390d66723fcdfb8383994a1e 325 Packages.bz2
+ 980a476ccff03b04effd57728d4adbd4 387 Packages
+ 7f0394a89b9b242ab56c7f4d0f2ff45d 293 Packages.gz
+ a54843f6f92319b75d0a59bbcfe4ebea 323 Packages.bz2
