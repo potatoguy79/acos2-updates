@@ -1,35 +1,35 @@
 {
- "version": "2.9.15",
- "notes": "A new Weather. The screen is the sky where you are, and the day ahead is a landscape: drag along the hills to see any hour. The week, sunrise and sunset, wind and UV are underneath.",
+ "version": "2.9.16",
+ "notes": "Ready for other people's R1s too: the morning screen uses your own name.\nThe new Weather, and From far away that waits for your iPad, if you didn't have them yet.",
  "apps": [
   {
    "package": "os.ac.apps",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.15/os.ac.apps.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.16/os.ac.apps.apk",
    "sha256": "8b5cbd9e1abc20ff66ddec8a1974958153a285521b7a6b7c7d7bc3cdefc196ec"
   },
   {
    "package": "os.ac.browser",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.15/os.ac.browser.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.16/os.ac.browser.apk",
    "sha256": "82371556ffdd62535f3fa817889681308c45b17abb81eeccef80de3c02b62137"
   },
   {
    "package": "os.ac.camera",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.15/os.ac.camera.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.16/os.ac.camera.apk",
    "sha256": "ebcb03dec505b7425eb23caa5ce16edd83d43bac03441a28403e1ff3ab749cfd"
   },
   {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.15/os.ac.settings.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.16/os.ac.settings.apk",
    "sha256": "040fd7fed8f9558e7d25388638bde1b4709eed33ff3e61d68874e5bb49bdb540"
   },
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.15/os.ac.shell.apk",
-   "sha256": "76c0c0e12de17d70238970b76c2f42554672316e331c8a3b24497fd1e6530e8f"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.16/os.ac.shell.apk",
+   "sha256": "ea0fadb99a24c2de3fe1dcdee8b2ac3e5fb6df27e4d418a12ea487041d00b586"
   },
   {
    "package": "os.ac.store",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.15/os.ac.store.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.16/os.ac.store.apk",
    "sha256": "69436841808c964eb49d01b12a5c1a00df4e93d2fac2001028597242b598de8b"
   }
  ]
