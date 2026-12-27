@@ -5,28 +5,28 @@
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <style>
 [hidden]{display:none!important}
-:root{--bg:#0b0b0a;--ink:#ecebe6;--mute:#8b8981;--line:#242422;--orange:#ff4f17}
+:root{--bg:#0b0b0a;--ink:#ecebe6;--mute:#918f87;--line:#222220;--key:#171716;--orange:#ff4f17}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #stage,.bar,.rail,.note,.top{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif}
-body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:20px 14px calc(20px + env(safe-area-inset-bottom))}
+body{-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:20px 14px calc(20px + env(safe-area-inset-bottom))}
 .top{width:min(720px,100%);display:flex;justify-content:space-between;align-items:baseline}
-.top b{font-weight:600}.top span{color:var(--mute);font-size:13px}
-.top i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#555;margin-right:7px;vertical-align:1px}.top i.on{background:#4fd07f}
+.top b{font-weight:600;font-size:17px;letter-spacing:-.015em}.top span{color:var(--mute);font-size:13px}
+.top i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#555;margin-right:7px;vertical-align:1px;transition:background .3s}.top i.on{background:#4fd07f;box-shadow:0 0 0 3px rgba(79,208,127,.16)}
 #stage{width:min(720px,100%);margin-top:4px;position:relative}
 #stage canvas{display:block;width:100%;height:auto}
 body.drop #stage::after{content:"Drop to send it to the R1";position:absolute;inset:8% 10%;border:2px dashed var(--orange);border-radius:28px;display:flex;align-items:center;justify-content:center;color:var(--orange);font-weight:600;background:rgba(255,79,23,.06)}
 .bar{width:min(720px,100%);margin-top:6px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.g{display:flex;background:#151514;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.g button{appearance:none;border:0;background:none;color:var(--ink);width:48px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.g button+button{border-left:1px solid var(--line)}.g button:hover{background:#1e1e1c}.g button.on{color:var(--orange)}
+.g{display:flex;background:var(--key);border-radius:16px;padding:3px}
+.g button{appearance:none;border:0;background:none;color:var(--ink);width:46px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,color .15s,transform .12s}
+@media (hover:hover){.g button:hover{background:#232321}}.g button:active{background:#2a2a27;transform:scale(.94)}.g button.on{color:var(--orange);background:rgba(255,79,23,.11)}
 .g svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .type{width:min(720px,100%);margin-top:12px;display:flex}
-.type input{flex:1;min-width:0;height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:#151514;color:var(--ink);font:inherit}
-.note{width:min(720px,100%);margin-top:10px;color:var(--mute);font-size:13px;text-align:center;min-height:1.4em}
+.type input{flex:1;min-width:0;height:46px;padding:0 16px;border-radius:16px;border:1px solid transparent;background:var(--key);color:var(--ink);font:inherit;transition:border-color .15s}.type input::placeholder{color:var(--mute)}.type input:focus{outline:none;border-color:#4a4a45}
+.note{width:min(720px,100%);margin-top:10px;color:var(--mute);font-size:13px;text-align:center;text-wrap:balance;min-height:1.4em}
 #gate{margin:auto 0;width:min(320px,100%);text-align:center}
-#gate h1{font-size:22px;font-weight:600;margin:0 0 6px}#gate p{color:var(--mute);margin:0 0 22px}
-#code{width:100%;height:62px;border-radius:16px;border:1px solid var(--line);background:#151514;color:var(--ink);text-align:center;font:600 24px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.12em;padding-left:.12em}
+#gate h1{font-size:26px;letter-spacing:-.025em;font-weight:600;margin:0 0 6px}#gate p{color:var(--mute);margin:0 0 22px}
+#code{width:100%;height:62px;border-radius:18px;border:1px solid var(--line);background:var(--key);color:var(--ink);text-align:center;transition:border-color .15s;font:600 24px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.12em;padding-left:.12em}
 #code:focus{outline:none;border-color:var(--orange)}#err{color:#ff8f72;min-height:1.4em;margin-top:12px;font-size:14px}
 #flatwrap{display:none}
 #ver{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));color:var(--mute);font-size:12px;pointer-events:none;z-index:5}
@@ -36,15 +36,17 @@ body.full #flatwrap{display:flex;position:fixed;inset:0;align-items:center;justi
 #flat{height:100vh;height:100dvh;max-width:100vw;aspect-ratio:3/4;object-fit:contain;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;cursor:pointer}
 /* Full screen: the buttons from the bar below the R1, down the blank sides of the screen. */
 .rail{flex:none;width:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
-.rail button{appearance:none;border:0;width:54px;height:54px;border-radius:18px;background:#1c1c1a;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
-.rail button:active{background:#2a2a27}.rail button.on{color:var(--orange)}.rail hr{width:28px;border:0;border-top:1px solid var(--line);margin:4px 0}
+.rail button{appearance:none;border:0;width:54px;height:54px;border-radius:18px;background:var(--key);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,color .15s,transform .12s}
+@media (hover:hover){.rail button:hover{background:#232321}}.rail button:active{background:#2a2a27;transform:scale(.94)}.rail button.on{color:var(--orange);background:rgba(255,79,23,.11)}.rail hr{width:28px;border:0;border-top:1px solid var(--line);margin:4px 0}
 .rail svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body.full #flat{max-width:calc(100vw - 152px)}
-body.full #exit{top:14px;right:11px;width:54px;height:54px;padding:0;border-radius:18px;background:#1c1c1a;color:var(--ink);font-size:13px}
+body.full #exit{top:14px;right:11px;width:54px;height:54px;padding:0;border-radius:18px;background:var(--key);color:var(--ink);font-size:13px;font-weight:500}
 #flatv,#flatc{height:100vh;height:100dvh;max-width:calc(100vw - 152px);aspect-ratio:3/4;object-fit:contain;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;background:#000}
 body:not(.vid) #flatv,body.vid #flat,body:not(.vid) #flatc,body:not(.held) #flatc,body.held #flatv{display:none}
 #exit{position:fixed;top:14px;right:14px;background:rgba(30,30,28,.8);color:#fff;border:0;border-radius:12px;padding:10px 14px;font:inherit;cursor:pointer}
-@media (max-width:520px){.g button{width:42px}}
+button:focus-visible{outline:2px solid var(--orange);outline-offset:-2px}
+@media (max-width:520px){.g button{width:41px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <div id="gate"><h1>AC Remote</h1><p id="ask">Type the code from AC Remote → From anywhere on your R1</p><input id="code" maxlength="14" autocapitalize="none" autocomplete="off" spellcheck="false" autofocus><div id="err"></div></div>
 <div id="app" hidden style="display:contents">
