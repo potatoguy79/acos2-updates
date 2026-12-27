@@ -1,35 +1,35 @@
 {
- "version": "2.9.12",
- "notes": "The lock screen and the PIN page fit an iPad and desktop mode, in the same look as Home.\nAC Remote's page has a small refresh. Your code for From anywhere is unchanged.",
+ "version": "2.9.13",
+ "notes": "The R1 can make its own Wi-Fi for the iPad, on Play on an iPad.\nVideo sound comes out of the iPad, and the R1 stays quiet.\nFrom far away: the iPad can reach the R1 over the internet. Pair them once, side by side.\nUpdate AC Music on the iPad to 1.1 too.",
  "apps": [
   {
    "package": "os.ac.apps",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.12/os.ac.apps.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.13/os.ac.apps.apk",
    "sha256": "8b5cbd9e1abc20ff66ddec8a1974958153a285521b7a6b7c7d7bc3cdefc196ec"
   },
   {
    "package": "os.ac.browser",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.12/os.ac.browser.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.13/os.ac.browser.apk",
    "sha256": "82371556ffdd62535f3fa817889681308c45b17abb81eeccef80de3c02b62137"
   },
   {
    "package": "os.ac.camera",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.12/os.ac.camera.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.13/os.ac.camera.apk",
    "sha256": "ebcb03dec505b7425eb23caa5ce16edd83d43bac03441a28403e1ff3ab749cfd"
   },
   {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.12/os.ac.settings.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.13/os.ac.settings.apk",
    "sha256": "040fd7fed8f9558e7d25388638bde1b4709eed33ff3e61d68874e5bb49bdb540"
   },
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.12/os.ac.shell.apk",
-   "sha256": "fb94231d22c4a689d2197ec8354dffa7adaa2c9544c1b74272e96493f6387e38"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.13/os.ac.shell.apk",
+   "sha256": "48c22aa9d13c1cfcaae21da9d4eec594206750036dc51ec335ac8644d0c50b6a"
   },
   {
    "package": "os.ac.store",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.12/os.ac.store.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.13/os.ac.store.apk",
    "sha256": "69436841808c964eb49d01b12a5c1a00df4e93d2fac2001028597242b598de8b"
   }
  ]
