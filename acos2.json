@@ -1,35 +1,35 @@
 {
- "version": "2.9.9",
- "notes": "AC Music on an iPad: open iPad, turn on Play on an iPad, and your music, covers and lyrics play there.\nThe whole R1 on the iPad: YouTube and other apps in their tablet layout, with touch.\nThe store and overnight updates wait while the R1 is on an iPad, a TV or AC Remote, so they don't slow it down.",
+ "version": "2.9.10",
+ "notes": "On an iPad: play starts at once, also when Apple Music was only just opened, and previous no longer starts a song over twice.\nVideo from the R1 is a little steadier on the iPad.",
  "apps": [
   {
    "package": "os.ac.apps",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.9/os.ac.apps.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.10/os.ac.apps.apk",
    "sha256": "8b5cbd9e1abc20ff66ddec8a1974958153a285521b7a6b7c7d7bc3cdefc196ec"
   },
   {
    "package": "os.ac.browser",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.9/os.ac.browser.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.10/os.ac.browser.apk",
    "sha256": "82371556ffdd62535f3fa817889681308c45b17abb81eeccef80de3c02b62137"
   },
   {
    "package": "os.ac.camera",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.9/os.ac.camera.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.10/os.ac.camera.apk",
    "sha256": "ebcb03dec505b7425eb23caa5ce16edd83d43bac03441a28403e1ff3ab749cfd"
   },
   {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.9/os.ac.settings.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.10/os.ac.settings.apk",
    "sha256": "1f3d22774d2a3f8d8ae88af866c441841958a784ccc9523624c6eaacafffc1c6"
   },
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.9/os.ac.shell.apk",
-   "sha256": "9dd4d6b5a5cc5614a4882b4a78cb29ee5436b3a8b79e1dcf3ffdf7734d4a84a7"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.10/os.ac.shell.apk",
+   "sha256": "2ecf2fcf056161f62fbd1f73ad3d527226ba6ba6c6f88bab79453d9639810e41"
   },
   {
    "package": "os.ac.store",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.9/os.ac.store.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.10/os.ac.store.apk",
    "sha256": "69436841808c964eb49d01b12a5c1a00df4e93d2fac2001028597242b598de8b"
   }
  ]
