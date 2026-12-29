@@ -1,35 +1,35 @@
 {
- "version": "2.9.20",
- "notes": "Jarvis makes far fewer mistakes when he listens. The first time, he downloads 130 MB for it over Wi-Fi.\nHe finds the right city, and you can set the weather to where you are.\n\"Hey Jarvis\" keeps working after you swipe him away, and music gets quieter while you talk.\nWith no internet, his offline brain answers.\nNew cards: rain by hour, the week, sunset, volume, battery, storage, clock, calendar and more.",
+ "version": "2.9.21",
+ "notes": "Jarvis can play songs and playlists you ask for, shuffle, repeat, and tell you what's next, and your queue stays. He can move around in a song too: \"go to 1:30\", \"rewind 20 seconds\".\nThe progress bar on Home works with Apple Music.",
  "apps": [
   {
    "package": "os.ac.apps",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.20/os.ac.apps.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.21/os.ac.apps.apk",
    "sha256": "8b5cbd9e1abc20ff66ddec8a1974958153a285521b7a6b7c7d7bc3cdefc196ec"
   },
   {
    "package": "os.ac.browser",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.20/os.ac.browser.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.21/os.ac.browser.apk",
    "sha256": "82371556ffdd62535f3fa817889681308c45b17abb81eeccef80de3c02b62137"
   },
   {
    "package": "os.ac.camera",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.20/os.ac.camera.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.21/os.ac.camera.apk",
    "sha256": "ebcb03dec505b7425eb23caa5ce16edd83d43bac03441a28403e1ff3ab749cfd"
   },
   {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.20/os.ac.settings.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.21/os.ac.settings.apk",
    "sha256": "0854ec325d42482f25bdb8ac913de03e0ff6d5f5872d352a1a33d1e5e7198e5d"
   },
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.20/os.ac.shell.apk",
-   "sha256": "ad3d47b9a4b7fe296c1bac25a35ab7b1ab4e23084aaee2e9515522878331b4bf"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.21/os.ac.shell.apk",
+   "sha256": "465fc23b54eb0ae1f8efe5f709b604044f256e02da33f5b9eda6dd57bd04c8e3"
   },
   {
    "package": "os.ac.store",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.20/os.ac.store.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.21/os.ac.store.apk",
    "sha256": "69436841808c964eb49d01b12a5c1a00df4e93d2fac2001028597242b598de8b"
   }
  ]
