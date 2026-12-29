@@ -1,35 +1,35 @@
 {
- "version": "2.9.24",
- "notes": "Jarvis goes away when he's done talking.\nSay it all in one breath: \"Hey Jarvis, skip this song\".\nQuick requests and short replies come out much faster, and he knows more of them without asking Google: \"louder\", \"battery\", \"take a screenshot\", \"tell me a joke\".\nSay \"Hey Jarvis\" to cut him off while he's talking.",
+ "version": "2.9.25",
+ "notes": "Jarvis starts talking in about a second, without gaps, at full volume. Only the music goes quiet.\nHe gets \"Hey Jarvis, skip\" right even when he mishears his own name, or when you say it twice.\nAsk for the weather where you are.\nFixes answers from Google that started in the middle.",
  "apps": [
   {
    "package": "os.ac.apps",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.24/os.ac.apps.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.25/os.ac.apps.apk",
    "sha256": "8b5cbd9e1abc20ff66ddec8a1974958153a285521b7a6b7c7d7bc3cdefc196ec"
   },
   {
    "package": "os.ac.browser",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.24/os.ac.browser.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.25/os.ac.browser.apk",
    "sha256": "82371556ffdd62535f3fa817889681308c45b17abb81eeccef80de3c02b62137"
   },
   {
    "package": "os.ac.camera",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.24/os.ac.camera.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.25/os.ac.camera.apk",
    "sha256": "ebcb03dec505b7425eb23caa5ce16edd83d43bac03441a28403e1ff3ab749cfd"
   },
   {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.24/os.ac.settings.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.25/os.ac.settings.apk",
    "sha256": "46acb12cabe6cf2d81f98e9de8a49e3408964c181789afcfc9914658611c7058"
   },
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.24/os.ac.shell.apk",
-   "sha256": "7ce44d303d2b013d02295673f48c43cfbe24259dc805212bc3116933aad0b6a6"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.25/os.ac.shell.apk",
+   "sha256": "1a1a31c02313ac455f1d2b07f5bfa33cb6d319540a5b2fdaadbe58a4805b754a"
   },
   {
    "package": "os.ac.store",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.24/os.ac.store.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.25/os.ac.store.apk",
    "sha256": "69436841808c964eb49d01b12a5c1a00df4e93d2fac2001028597242b598de8b"
   }
  ]
