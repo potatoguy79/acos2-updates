@@ -1,35 +1,35 @@
 {
- "version": "2.9.18",
- "notes": "Jarvis comes down in a bubble at the top now, shows what you say as you say it, then his answer.\nHe no longer adds things like \"let me know if you need more\" to his answers.",
+ "version": "2.9.19",
+ "notes": "A system check: Settings, Device testing, System check. It tests the screen, wheel, sound, microphone, camera and the rest, and says how to fix what isn't right.",
  "apps": [
   {
    "package": "os.ac.apps",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.18/os.ac.apps.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.19/os.ac.apps.apk",
    "sha256": "8b5cbd9e1abc20ff66ddec8a1974958153a285521b7a6b7c7d7bc3cdefc196ec"
   },
   {
    "package": "os.ac.browser",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.18/os.ac.browser.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.19/os.ac.browser.apk",
    "sha256": "82371556ffdd62535f3fa817889681308c45b17abb81eeccef80de3c02b62137"
   },
   {
    "package": "os.ac.camera",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.18/os.ac.camera.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.19/os.ac.camera.apk",
    "sha256": "ebcb03dec505b7425eb23caa5ce16edd83d43bac03441a28403e1ff3ab749cfd"
   },
   {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.18/os.ac.settings.apk",
-   "sha256": "48b95e7f69c6e99033a5f9a3525715e64140d3bb8ba04d2083c8237eb5d0e91e"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.19/os.ac.settings.apk",
+   "sha256": "9ad515a41e318b8f9b7bb31b0f8854d1087c128628e1d12e5f958500bf7773e8"
   },
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.18/os.ac.shell.apk",
-   "sha256": "83130307e11bad2ce919347a756f224d22127b4f3fc13c38fb741e5472ed124e"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.19/os.ac.shell.apk",
+   "sha256": "7df3537fa2bdf9a01a00080b3adaecfe94b5426b7adcbfe468d31de68a4f0832"
   },
   {
    "package": "os.ac.store",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.18/os.ac.store.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.19/os.ac.store.apk",
    "sha256": "69436841808c964eb49d01b12a5c1a00df4e93d2fac2001028597242b598de8b"
   }
  ]
