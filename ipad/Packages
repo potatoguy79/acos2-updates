@@ -1,14 +1,14 @@
 Package: os.ac.music
 Name: AC Music
-Version: 1.1
+Version: 1.2
 Architecture: iphoneos-arm
 Description: The R1 on an iPad.
 Maintainer: Andres Campos
 Author: Andres Campos
 Section: Multimedia
-Filename: debs/os.ac.music_1.1.deb
-Size: 1567242
-MD5sum: 453f5848ced45d0d6a81d787a7635ced
-SHA1: ea8cced0a4e841a245847e79a3b9da4537d40160
-SHA256: 7dfdf900f1d1fe92c8449d9d494acdf412d0b476bbeda7d2be9269c85c6e1780
+Filename: debs/os.ac.music_1.2.deb
+Size: 1567640
+MD5sum: c1b96ebf057815cadef8f388ec8f5f0f
+SHA1: 66ad4a298da1404439ca3d064b04fa0c90aa7718
+SHA256: d553a6190ea9e9bd919a4fcf77b1a8160ebedd61f6c3ace7bf8312e861c9add6
 
