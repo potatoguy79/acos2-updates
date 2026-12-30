@@ -1,35 +1,35 @@
 {
- "version": "2.9.34",
- "notes": "New: Advanced settings, where you can see and change every value Android has, and undo it. Settings are easier too: you see all the choices at once, and explanations aren't cut off.",
+ "version": "2.9.35",
+ "notes": "Jarvis: say Jarvis to cut in while he's talking, and keep talking after an answer without his name. He can do more on the R1 too, like alarms, battery saver, screen time, dates and conversions. Hey Jarvis uses much less battery when it's quiet. The song line stays where you let go of it.",
  "apps": [
   {
    "package": "os.ac.apps",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.34/os.ac.apps.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.35/os.ac.apps.apk",
    "sha256": "8b5cbd9e1abc20ff66ddec8a1974958153a285521b7a6b7c7d7bc3cdefc196ec"
   },
   {
    "package": "os.ac.browser",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.34/os.ac.browser.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.35/os.ac.browser.apk",
    "sha256": "82371556ffdd62535f3fa817889681308c45b17abb81eeccef80de3c02b62137"
   },
   {
    "package": "os.ac.camera",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.34/os.ac.camera.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.35/os.ac.camera.apk",
    "sha256": "ebcb03dec505b7425eb23caa5ce16edd83d43bac03441a28403e1ff3ab749cfd"
   },
   {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.34/os.ac.settings.apk",
-   "sha256": "84c684ec1750d4e097002a1311baea249b97342b9a1c93f35810a4bad3eeaa82"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.35/os.ac.settings.apk",
+   "sha256": "612b4f0777a1a6398f461c756acbeac3a92b156b1373575cf01164eebea06413"
   },
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.34/os.ac.shell.apk",
-   "sha256": "6d0c51617631d577731fa9e589e48ae21bfb41a2feb087dac0da914d6c51bbc9"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.35/os.ac.shell.apk",
+   "sha256": "46a96eaa348c9c0bf07ce352058f8a2b278ddb53db0969aede8d5e7d7f8a7362"
   },
   {
    "package": "os.ac.store",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.34/os.ac.store.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.35/os.ac.store.apk",
    "sha256": "69436841808c964eb49d01b12a5c1a00df4e93d2fac2001028597242b598de8b"
   }
  ]
