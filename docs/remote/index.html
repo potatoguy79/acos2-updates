@@ -28,6 +28,16 @@ body.drop #stage::after{content:"Drop to send it to the R1";position:absolute;in
 #gate h1{font-size:26px;letter-spacing:-.025em;font-weight:600;margin:0 0 6px}#gate p{color:var(--mute);margin:0 0 22px}
 #code{width:100%;height:62px;border-radius:18px;border:1px solid var(--line);background:var(--key);color:var(--ink);text-align:center;transition:border-color .15s;font:600 24px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.12em;padding-left:.12em}
 #code:focus{outline:none;border-color:var(--orange)}#err{color:#ff8f72;min-height:1.4em;margin-top:12px;font-size:14px}
+/* While it looks for the R1: a cable to play with, fading into the R1 it plugs into. */
+#play{position:fixed;inset:0;z-index:10;background:var(--bg);opacity:0;transition:opacity .45s;touch-action:none;user-select:none;-webkit-user-select:none}
+#play.in{opacity:1}#play.bye{opacity:0;transition:opacity .7s ease-in;pointer-events:none}
+#game{position:absolute;inset:104px 0 calc(64px + env(safe-area-inset-bottom));width:100%;height:calc(100% - 168px - env(safe-area-inset-bottom));touch-action:none}
+#play.found #game{inset:0;height:100%}
+#score{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));text-align:center;color:var(--mute);font-size:14px;transition:opacity .25s;font-variant-numeric:tabular-nums}#score b{color:var(--ink);font-weight:600}
+#play.found #score{opacity:0}
+#gate.wait{position:fixed;z-index:11;top:24px;left:0;right:0;margin:0 auto;pointer-events:none}#gate.wait h1{font-size:19px;margin-bottom:2px}#gate.wait p{margin:0}#gate.wait #code{display:none}#gate.wait #err{margin-top:4px;min-height:0}
+#gate.pin{position:fixed;z-index:11;left:0;right:0;margin:0 auto}#gate.pin h1{display:none}#gate.pin p{margin-bottom:12px}#gate.bye{opacity:0;transition:opacity .25s}
+#other{appearance:none;border:0;background:none;color:var(--mute);font:inherit;font-size:13px;padding:4px 10px;pointer-events:auto;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#444}
 #flatwrap{display:none}
 #ver{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));color:var(--mute);font-size:12px;pointer-events:none;z-index:5}
 body.full{padding:0;background:#000;justify-content:center}
@@ -48,7 +58,8 @@ button:focus-visible{outline:2px solid var(--orange);outline-offset:-2px}
 @media (max-width:520px){.g button{width:41px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<div id="gate"><h1>AC Remote</h1><p id="ask">Type the code from AC Remote → From anywhere on your R1</p><input id="code" maxlength="14" autocapitalize="none" autocomplete="off" spellcheck="false" autofocus><div id="err"></div></div>
+<div id="gate"><h1>AC Remote</h1><p id="ask">Type the code from AC Remote → From anywhere on your R1</p><input id="code" maxlength="14" autocapitalize="none" autocomplete="off" spellcheck="false" autofocus><div id="err"></div><button id="other" hidden>Use another code</button></div>
+<div id="play" hidden><canvas id="game"></canvas><div id="score"></div></div>
 <div id="app" hidden style="display:contents">
 <div class="top"><b>AC Remote</b><span><i id="dot"></i><em id="st" style="font-style:normal">Connecting</em></span></div>
 <div id="stage"></div>
@@ -66,7 +77,8 @@ button:focus-visible{outline:2px solid var(--orange);outline-offset:-2px}
 </div>
 <div id="ver"></div>
 <script src="./peerjs.min.js"></script>
-<script src="./tunnel.js?v=2937"></script>
+<script src="./game.js?v=2939"></script>
+<script src="./tunnel.js?v=2939"></script>
 <script>document.getElementById("ver").textContent=(document.querySelector('script[src*="tunnel.js"]').src.split("v=")[1]||"").replace(/^(\d)(\d)(\d+)/,"$1.$2.$3")</script>
 <script>
 // Fast taps are for playing, not for zooming: Safari's double-tap zoom, magnifier and pinch are

@@ -248,16 +248,40 @@
 
   // The R1 may be asleep in a pocket. It looks up every 40 seconds, so this keeps asking until it does.
   let since = 0, retry = 0;
+  // Something to play with meanwhile (game.js).
+  const play = g('play');
+  function game() {
+    if (started || asking || !window.Cable) return;
+    if (Cable.plugged) Cable.stop();                 // it had plugged in, and the R1 went away again
+    if (Cable.on) return;
+    play.hidden = false; play.className = ''; g('gate').className = 'wait'; g('code').blur();
+    Cable.start(g('game'), (n, best, played, over) => { g('score').innerHTML = over ? `Tangled up at <b>${n}</b>. Tap to go again` : played ? `<b>${n}</b> charged${best ? ` &nbsp; Best <b>${Math.max(best, n)}</b>` : ''}` : (matchMedia('(pointer: coarse)').matches ? 'Swipe to play' : 'Play with the arrow keys'); });
+    requestAnimationFrame(() => play.classList.add('in'));
+  }
+  // Where the R1 will be on AC Remote's own page, so one fades into the other.
+  const spot = () => { const w = Math.min(720, innerWidth - 28), h = w * .86; return { x: innerWidth / 2, y: 48 + h / 2, s: h / 1.18 / .905 }; };
+  function found(then) {
+    since = 0; clearTimeout(retry); g('other').hidden = true;
+    if (!window.Cable || !Cable.on || Cable.plugged) { then(); return; }
+    if (Cable.plugging) return;
+    play.classList.add('found'); g('gate').classList.add('bye'); dispatchEvent(new Event('resize'));
+    Cable.plug(() => { g('gate').className = ''; then(); }, spot);
+  }
+  // AC Remote's page is up behind: let it through.
+  new MutationObserver(() => { if (g('app').hidden || play.hidden) return; play.classList.add('bye'); setTimeout(() => { Cable.stop(); play.hidden = true; }, 750); }).observe(g('app'), { attributes: true, attributeFilter: ['hidden'] });
+  g('other').addEventListener('click', () => { secret = ''; since = 0; clearTimeout(retry); if (window.Cable) Cable.stop(); play.hidden = true; g('gate').className = ''; g('other').hidden = true; err(''); g('code').value = ''; g('ask').textContent = 'Type the code from AC Remote → From anywhere on your R1'; g('code').focus(); });
   const again = ms => { clearTimeout(retry); retry = setTimeout(connect, ms); };
   function waiting() {
     if (!since) since = Date.now();
     const s = (Date.now() - since) / 1000;
+    if (s > .8) game();
+    if (s > 5 && !started) g('other').hidden = false;
     if (started) status(s < 6 ? 'Reconnecting' : 'Waking your R1…');
     if (s < 6) { g('ask').textContent = 'Finding your R1…'; err(''); return; }
     g('ask').textContent = s < 90 ? 'Waking your R1… This can take a minute' : 'Still looking for your R1…';
     err(s < 90 ? '' : 'Check the code, and that the R1 is on, has internet, and From anywhere is on.');
   }
-  setInterval(() => { if (secret && since && !asking && !(conn && conn.open)) waiting(); }, 2000);
+  setInterval(() => { if (secret && since && !asking && !(conn && conn.open)) waiting(); }, 1000);
 
   function connect() {
     if (!secret) return;
@@ -331,7 +355,7 @@
     c.on('open', () => { clearTimeout(timer); if (conn && conn.open) { c.close(); return; } clearTimeout(retry); since = 0; conn = c; localStorage.setItem('acr1', secret); });
     c.on('data', m => {
       if (conn !== c) return;
-      if (m && m.t === 'need') { pinLen = m.len; if (!m.len) begin(); else if (pin) sendPin(); else askPin(); return; }
+      if (m && m.t === 'need') { pinLen = m.len; found(() => { if (conn !== c) return; if (!m.len) begin(); else if (pin) sendPin(); else askPin(); }); return; }
       if (m && m.t === 'auth') {
         if (m.ok) { sessionStorage.setItem('acpin', pin); begin(); return; }
         pin = ''; sessionStorage.removeItem('acpin'); askPin();
@@ -354,12 +378,13 @@
   let pinLen = 0, asking = false, pin = sessionStorage.getItem('acpin') || '';
   function askPin() {
     asking = true; g('gate').hidden = false;
+    if (Cable.on) { const b = spot(); g('gate').className = 'pin'; g('gate').style.top = Math.min(b.y + b.s * .47, innerHeight - 150) + 'px'; }
     g('ask').textContent = "Found your R1. Type its PIN"; g('code').value = ''; g('code').maxLength = 8;
     g('code').setAttribute('inputmode', 'numeric'); g('code').type = 'password'; g('code').focus();
   }
   function sendPin() { try { conn.send({ t: 'auth', pin }); } catch (e) {} }
   function begin() {
-    asking = false; err(''); let_in = true;
+    asking = false; err(''); let_in = true; if (Cable.on) g('gate').classList.add('bye');
     status('Connected'); setTimeout(() => conn && linkKind(conn), 1500);
     if (!vid) openVid();
     if (soundWanted) try { conn.send({ t: 'audio', on: true }); } catch (e) {}
@@ -368,7 +393,7 @@
     // AC Remote's page below asks for its usual 6-digit code; the R1 fills in the real one.
     sessionStorage.setItem('c', '000000');
     window.fetch = tunnelFetch;
-    import('./remote.js?v=2937');
+    import('./remote.js?v=2939');
   }
 
   g('code').value = secret;
