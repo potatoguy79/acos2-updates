@@ -246,21 +246,32 @@
   const status = t => { const st = g('st'); if (st) st.textContent = t; };
   const err = t => { g('err').textContent = t; };
 
+  // The R1 may be asleep in a pocket. It looks up every 40 seconds, so this keeps asking until it does.
+  let since = 0, retry = 0;
+  const again = ms => { clearTimeout(retry); retry = setTimeout(connect, ms); };
+  function waiting() {
+    if (!since) since = Date.now();
+    const s = (Date.now() - since) / 1000;
+    if (started) status(s < 6 ? 'Reconnecting' : 'Waking your R1…');
+    if (s < 6) { g('ask').textContent = 'Finding your R1…'; err(''); return; }
+    g('ask').textContent = s < 90 ? 'Waking your R1… This can take a minute' : 'Still looking for your R1…';
+    err(s < 90 ? '' : 'Check the code, and that the R1 is on, has internet, and From anywhere is on.');
+  }
+  setInterval(() => { if (secret && since && !asking && !(conn && conn.open)) waiting(); }, 2000);
+
   function connect() {
     if (!secret) return;
-    err(''); g('ask').textContent = 'Finding your R1…';
+    waiting();
     if (!peer || peer.destroyed) {
       // A name of its own making: asking the matchmaker for one uses fetch(), which by then goes
       // to the R1 (that's how it used to get stuck on "Reconnecting" for good).
       peer = new Peer('acb-' + crypto.randomUUID(), { config: ICE, debug: 1 });
       peer.on('error', e => {
         if (e.type === 'peer-unavailable') {
-          g('ask').textContent = 'Type the code from AC Remote → From anywhere on your R1';
-          err(started ? 'Lost the R1. Trying again…' : "Can't find that R1. Check the code, and that From anywhere is on and the R1 has internet.");
-          if (started) setTimeout(connect, 4000);
+          again(4000);
         } else if (['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected'].includes(e.type)) {
           err('No internet connection to the matchmaker. Trying again…');
-          setTimeout(() => { try { peer.destroy(); } catch (x) {} peer = null; connect(); }, 4000);
+          setTimeout(() => { try { peer.destroy(); } catch (x) {} peer = null; again(0); }, 4000);
         }
       });
       peer.on('open', () => open());
@@ -274,7 +285,7 @@
   let gone = 0;
   setInterval(() => {
     if (!started || (conn && conn.open)) { gone = 0; return; }
-    if (++gone % 6 === 0) { try { peer && peer.destroy(); } catch (e) {} peer = null; connect(); }
+    if (++gone % 15 === 0) { try { peer && peer.destroy(); } catch (e) {} peer = null; connect(); }
   }, 5000);
   // A heartbeat: a browser can believe a link is open long after the other end is gone (the R1
   // restarted, changed Wi-Fi). Three beats missed: drop it and find the R1 again.
@@ -314,9 +325,12 @@
   function open() {
     if (conn && conn.open) return;                   // already there
     const c = peer.connect('acos2-' + secret, { reliable: true, serialization: 'binary', label: 'ctl' });
-    const timer = setTimeout(() => { if (!c.open) { try { c.close(); } catch (e) {} err("The R1 isn't answering. Its internet may be blocking direct links."); if (started) setTimeout(connect, 4000); } }, 20000);
-    c.on('open', () => { clearTimeout(timer); conn = c; localStorage.setItem('acr1', secret); });
+    // Another try every 12 seconds, with this one still open: whichever the R1 answers first is it.
+    again(12000);
+    const timer = setTimeout(() => { if (!c.open) { try { c.close(); } catch (e) {} } }, 60000);
+    c.on('open', () => { clearTimeout(timer); if (conn && conn.open) { c.close(); return; } clearTimeout(retry); since = 0; conn = c; localStorage.setItem('acr1', secret); });
     c.on('data', m => {
+      if (conn !== c) return;
       if (m && m.t === 'need') { pinLen = m.len; if (!m.len) begin(); else if (pin) sendPin(); else askPin(); return; }
       if (m && m.t === 'auth') {
         if (m.ok) { sessionStorage.setItem('acpin', pin); begin(); return; }
@@ -330,7 +344,7 @@
       if (conn === c) {
         conn = null; let_in = false; failAll(); status('Reconnecting');
         if (vid) { try { vid.close(); } catch (e) {} vid = null; }
-        setTimeout(connect, 2000);
+        again(2000);
       }
     });
     c.on('error', () => {});
@@ -354,7 +368,7 @@
     // AC Remote's page below asks for its usual 6-digit code; the R1 fills in the real one.
     sessionStorage.setItem('c', '000000');
     window.fetch = tunnelFetch;
-    import('./remote.js?v=292');
+    import('./remote.js?v=2937');
   }
 
   g('code').value = secret;
@@ -365,7 +379,7 @@
       return;
     }
     const v = clean(e.target.value); if (v.length > 12) return;
-    if (v.length === 12) { secret = v; connect(); }
+    if (v.length === 12) { secret = v; since = 0; connect(); }
   });
   if (secret.length === 12) connect();
 })();
