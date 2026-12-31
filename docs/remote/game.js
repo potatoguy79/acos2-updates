@@ -1,7 +1,7 @@
 // Something to do while the R1 wakes up: a USB-C cable that eats R1s. Untouched, it plays by itself.
 // When the R1 answers, the cable goes and plugs into it, and what's behind fades in.
 window.Cable = (() => {
-  const TAU = Math.PI * 2, V = '2939';
+  const TAU = Math.PI * 2, V = '2941';
   const R1 = new Image(), BIG = new Image();
   let cv, x, W = 0, H = 0, dpr = 1, cell = 34, cols = 0, rows = 0, ox = 0, oy = 0;
   let body = [], prev = null, dir = [1, 0], turns = [], food = null, bumps = [], pops = [], pts = 0, best = 0;
@@ -158,7 +158,7 @@ window.Cable = (() => {
     x.globalAlpha = out(grow); x.drawImage(BIG, bx - s / 2, by - s / 2, s, s);
     // In: the screen comes on.
     const lit = clamp((a - T - .22) / .3); if (lit > 0) { const g = x.createRadialGradient(bx - s * .11, by, 0, bx - s * .11, by, s * .75); g.addColorStop(0, `rgba(255,96,30,${.3 * lit * (1 - .6 * clamp((a - T - .5) / .5))})`); g.addColorStop(1, 'rgba(255,96,30,0)'); x.fillStyle = g; x.globalCompositeOperation = 'lighter'; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over';
-      x.globalAlpha = lit; x.fillStyle = '#fff'; x.font = `600 ${s * .1}px -apple-system,"SF Pro Display",Inter,Helvetica,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Hi', bx - s * .105, by - s * .02); }
+      x.globalAlpha = lit; x.fillStyle = '#fff'; x.font = `600 ${s * .088}px -apple-system,"SF Pro Display",Inter,Helvetica,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Connected', bx - s * .105, by - s * .02); }
     x.restore(); if (a > T + .22 && !p.buzz) { p.buzz = 1; try { navigator.vibrate && navigator.vibrate(18); } catch (e) {} }
     if (a > T + (calm ? .3 : .75) && !p.said) { p.said = true; p.done(); }
   }
