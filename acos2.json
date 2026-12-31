@@ -1,35 +1,35 @@
 {
- "version": "2.9.43",
- "notes": "Side button shortcuts work: 2 to 6 quick presses are counted right every time. Face unlock is stricter with photos again and never learns from one. The camera always turns back when face unlock is done.",
+ "version": "2.9.44",
+ "notes": "Side button shortcuts: 3 or more presses now work on battery and when you press slower, music starts even after a long pause, and the screen comes back on and says what it did.",
  "apps": [
   {
    "package": "os.ac.apps",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.43/os.ac.apps.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.44/os.ac.apps.apk",
    "sha256": "8b5cbd9e1abc20ff66ddec8a1974958153a285521b7a6b7c7d7bc3cdefc196ec"
   },
   {
    "package": "os.ac.browser",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.43/os.ac.browser.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.44/os.ac.browser.apk",
    "sha256": "c418a251f9d1019b27a26be4a1b326a79dd160ff41197389af331c2ce6ee98bb"
   },
   {
    "package": "os.ac.camera",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.43/os.ac.camera.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.44/os.ac.camera.apk",
    "sha256": "ebcb03dec505b7425eb23caa5ce16edd83d43bac03441a28403e1ff3ab749cfd"
   },
   {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.43/os.ac.settings.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.44/os.ac.settings.apk",
    "sha256": "0d76e38265a03a4167e832f592b6134ff756bf1d3b1c9d0b26c20fad4abccd9f"
   },
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.43/os.ac.shell.apk",
-   "sha256": "130a4e335330c6c407790964ed7b52c0915c7566a6b153226e20277fc7acbf8b"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.44/os.ac.shell.apk",
+   "sha256": "639a769ed81fd33a451135aed4530c61887faa5bbdfd9542fdf9f93043441bd0"
   },
   {
    "package": "os.ac.store",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.43/os.ac.store.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.44/os.ac.store.apk",
    "sha256": "69436841808c964eb49d01b12a5c1a00df4e93d2fac2001028597242b598de8b"
   }
  ]
