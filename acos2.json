@@ -1,35 +1,35 @@
 {
- "version": "2.9.41",
- "notes": "Face unlock knows you with an expression, other hair or other glasses, and goes along as you change over the years. Add a look in Settings, Security, Face unlock. Pick up to wake gets better at telling when you want it. AC Home uses about 200 MB less memory. The iPad gets more time to connect from far away.",
+ "version": "2.9.42",
+ "notes": "Settings has a new look. Set the side button and gestures on a picture of the R1, volume on a mixer, and see your font and brightness as you change them. The battery page shows what was on screen today.",
  "apps": [
   {
    "package": "os.ac.apps",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.41/os.ac.apps.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.42/os.ac.apps.apk",
    "sha256": "8b5cbd9e1abc20ff66ddec8a1974958153a285521b7a6b7c7d7bc3cdefc196ec"
   },
   {
    "package": "os.ac.browser",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.41/os.ac.browser.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.42/os.ac.browser.apk",
    "sha256": "c418a251f9d1019b27a26be4a1b326a79dd160ff41197389af331c2ce6ee98bb"
   },
   {
    "package": "os.ac.camera",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.41/os.ac.camera.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.42/os.ac.camera.apk",
    "sha256": "ebcb03dec505b7425eb23caa5ce16edd83d43bac03441a28403e1ff3ab749cfd"
   },
   {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.41/os.ac.settings.apk",
-   "sha256": "5924a01e394e230bb41c043dad228fc3d6f440426ddbc31fe16d9c3c0dbd9048"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.42/os.ac.settings.apk",
+   "sha256": "0d76e38265a03a4167e832f592b6134ff756bf1d3b1c9d0b26c20fad4abccd9f"
   },
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.41/os.ac.shell.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.42/os.ac.shell.apk",
    "sha256": "2bf987879b7ca5d99b5dbfbc4bce2812e9f925790da566542dd79aff7747f421"
   },
   {
    "package": "os.ac.store",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.41/os.ac.store.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.42/os.ac.store.apk",
    "sha256": "69436841808c964eb49d01b12a5c1a00df4e93d2fac2001028597242b598de8b"
   }
  ]
