@@ -1,21 +1,11 @@
 {
- "version": "2.9.48",
- "notes": "Typing fast no longer drops letters: the keyboard now counts a key even if the last finger is still down. The iPad follows up to five fingers, so two hands and two thumbs work. The R1 uses less battery asleep: its own Wi-Fi rests when nobody is on it, wake on pick up lasts 20 minutes, and Battery has a new switch that turns the cell radio off when there is no SIM.",
+ "version": "2.9.49",
+ "notes": "Jarvis understands skip better over noise, like a shower. If music is playing and what he heard sounds like skip this song, he skips it and doesn't ask Google.",
  "apps": [
   {
-   "package": "os.ac.browser",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.48/os.ac.browser.apk",
-   "sha256": "0aa981b7ae2ec9d0e785780da4184a19a032dfd527bd1c5d28eb191c554a3ccf"
-  },
-  {
-   "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.48/os.ac.settings.apk",
-   "sha256": "0aa38563a07865f9222fc7064ec5a0c6b5b5c498486e823b3b63c441d76b4776"
-  },
-  {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.48/os.ac.shell.apk",
-   "sha256": "0474d9e71fd48194cd18f720b19f202ab1bafc6befb6da127491ad217f1c87b2"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.49/os.ac.shell.apk",
+   "sha256": "0a59862cefba0d01e4fdada2ed83905c0b8cac10e7f045120b56abb0e33e67ca"
   }
  ]
 }
