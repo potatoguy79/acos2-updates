@@ -1,21 +1,11 @@
 {
- "version": "2.9.46",
- "notes": "Sign-in windows open in their own tab in AC Browser, so signing in with Google on other sites works again. The camera no longer gets stuck when the lock screen opens and closes quickly, and Settings has a button to straighten it: System, Device testing. Taps from the iPad reach the R1 sooner.",
+ "version": "2.9.47",
+ "notes": "Fixes the battery running out overnight. If the Wi-Fi dropped for a moment, the parts that keep the R1 reachable from far away could keep trying to reconnect all night. Now they find another way in, or wait longer between tries.",
  "apps": [
   {
-   "package": "os.ac.browser",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.46/os.ac.browser.apk",
-   "sha256": "0aa981b7ae2ec9d0e785780da4184a19a032dfd527bd1c5d28eb191c554a3ccf"
-  },
-  {
-   "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.46/os.ac.settings.apk",
-   "sha256": "d1c797f2123367bf27f72dcabc1f2dddde2b5103c91a7e1408a774ea39f4212b"
-  },
-  {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.46/os.ac.shell.apk",
-   "sha256": "88fc95b3b1d05d36c38f495796f8791c306de23252f7f2b381bb01c117d7919b"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.47/os.ac.shell.apk",
+   "sha256": "7cff9fd8bcca462b4de23a3e105a12d083b89be972374a46ea9d94034abc8fcd"
   }
  ]
 }
