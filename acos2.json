@@ -1,35 +1,35 @@
 {
- "version": "2.9.38",
- "notes": "Cydia on the iPad can use http://acos2.local:47271 and never needs a new address. Private tabs: everything sites leave behind is deleted however they end, even if they're swiped away or the battery dies.",
+ "version": "2.9.39",
+ "notes": "Face unlock: the camera turns to you when the screen comes on, and the R1 opens if it's you. Turn it on in Settings, Security. Your PIN is still the safer choice. Pick up to wake: the screen comes on when you lift the R1 to look at it. It's in Settings, Security too, and off until you turn it on.",
  "apps": [
   {
    "package": "os.ac.apps",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.38/os.ac.apps.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.39/os.ac.apps.apk",
    "sha256": "8b5cbd9e1abc20ff66ddec8a1974958153a285521b7a6b7c7d7bc3cdefc196ec"
   },
   {
    "package": "os.ac.browser",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.38/os.ac.browser.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.39/os.ac.browser.apk",
    "sha256": "c418a251f9d1019b27a26be4a1b326a79dd160ff41197389af331c2ce6ee98bb"
   },
   {
    "package": "os.ac.camera",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.38/os.ac.camera.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.39/os.ac.camera.apk",
    "sha256": "ebcb03dec505b7425eb23caa5ce16edd83d43bac03441a28403e1ff3ab749cfd"
   },
   {
    "package": "os.ac.settings",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.38/os.ac.settings.apk",
-   "sha256": "612b4f0777a1a6398f461c756acbeac3a92b156b1373575cf01164eebea06413"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.39/os.ac.settings.apk",
+   "sha256": "5924a01e394e230bb41c043dad228fc3d6f440426ddbc31fe16d9c3c0dbd9048"
   },
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.38/os.ac.shell.apk",
-   "sha256": "6793b04a7923a9d25dd21a69319e03a843857268f3b09e6aeb73bd99d2381f81"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.39/os.ac.shell.apk",
+   "sha256": "81b20edfde38bacfd869a74c80d5cdab454f6d24f379538d1c79709959f20008"
   },
   {
    "package": "os.ac.store",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.38/os.ac.store.apk",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.39/os.ac.store.apk",
    "sha256": "69436841808c964eb49d01b12a5c1a00df4e93d2fac2001028597242b598de8b"
   }
  ]
