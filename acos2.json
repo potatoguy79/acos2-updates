@@ -1,11 +1,36 @@
 {
- "version": "2.9.50",
- "notes": "Weather describes the air properly. Humid and cold is now cold and damp, not comfortable.",
+ "version": "2.9.51",
+ "notes": "Weather describes the air properly: humid and cold is now cold and damp, not comfortable. This update has every AC OS app in it, so new installs and older versions get all of them.",
  "apps": [
   {
+   "package": "os.ac.apps",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.51/os.ac.apps.apk",
+   "sha256": "8b5cbd9e1abc20ff66ddec8a1974958153a285521b7a6b7c7d7bc3cdefc196ec"
+  },
+  {
+   "package": "os.ac.browser",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.51/os.ac.browser.apk",
+   "sha256": "0aa981b7ae2ec9d0e785780da4184a19a032dfd527bd1c5d28eb191c554a3ccf"
+  },
+  {
+   "package": "os.ac.camera",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.51/os.ac.camera.apk",
+   "sha256": "ebcb03dec505b7425eb23caa5ce16edd83d43bac03441a28403e1ff3ab749cfd"
+  },
+  {
+   "package": "os.ac.settings",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.51/os.ac.settings.apk",
+   "sha256": "0a8c5bcacd4bc2d94272d87f4ee36e481aa4c1ce0f1b6ce3139a87b136086305"
+  },
+  {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.50/os.ac.shell.apk",
-   "sha256": "6eb9bafa1e2c1c1c3df223ed3474d53b0d9f69b39e0ccd18646c3d4f4d2957db"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.51/os.ac.shell.apk",
+   "sha256": "89c5cc1cdb176b88a90139a101e22a2f10c84a36948900c865f340b8c031e80e"
+  },
+  {
+   "package": "os.ac.store",
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.51/os.ac.store.apk",
+   "sha256": "69436841808c964eb49d01b12a5c1a00df4e93d2fac2001028597242b598de8b"
   }
  ]
 }
