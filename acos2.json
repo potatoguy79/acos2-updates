@@ -1,11 +1,11 @@
 {
- "version": "2.9.49",
- "notes": "Jarvis understands skip better over noise, like a shower. If music is playing and what he heard sounds like skip this song, he skips it and doesn't ask Google.",
+ "version": "2.9.50",
+ "notes": "Weather describes the air properly. Humid and cold is now cold and damp, not comfortable.",
  "apps": [
   {
    "package": "os.ac.shell",
-   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.49/os.ac.shell.apk",
-   "sha256": "0a59862cefba0d01e4fdada2ed83905c0b8cac10e7f045120b56abb0e33e67ca"
+   "url": "https://raw.githubusercontent.com/potatoguy79/acos2-updates/main/apps/2.9.50/os.ac.shell.apk",
+   "sha256": "6eb9bafa1e2c1c1c3df223ed3474d53b0d9f69b39e0ccd18646c3d4f4d2957db"
   }
  ]
 }
